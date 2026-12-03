@@ -1,0 +1,170 @@
+{% assign visualization_id = 'rag-' | append: include.kind %}
+
+<figure
+  id="{{ visualization_id }}"
+  class="rag-visualization rag-visualization--{{ include.kind }}"
+  data-rag-visualization
+  data-rag-kind="{{ include.kind }}"
+  tabindex="0"
+  role="group"
+  aria-labelledby="{{ visualization_id }}-title"
+>
+  {% case include.kind %}
+    {% when 'chunk' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive chunking</p>
+        <h3 id="{{ visualization_id }}-title">Chunk Overlap으로 문맥 이어 보기</h3>
+        <p>같은 텍스트를 청크로 나눌 때 overlap이 앞뒤 문맥을 어떻게 겹쳐 두는지 비교한다.</p>
+      </div>
+
+      <div class="rag-visualization__mode-tabs" role="tablist" aria-label="청크 overlap 선택">
+        <button type="button" class="btn btn-outline-secondary btn-sm is-active" data-rag-chunk-mode="none" role="tab" aria-selected="true">Overlap 없음</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-chunk-mode="overlap" role="tab" aria-selected="false">Overlap 있음</button>
+      </div>
+
+      <div class="rag-visualization__stage rag-visualization__chunk-stage">
+        <div class="rag-visualization__chunk-source">
+          <span>교육용 원본 텍스트</span>
+          <p>문서를 검색하려면 긴 내용을 작은 청크로 나눈다. 청크 경계에서 문맥이 끊길 수 있어 필요한 경우 앞뒤 내용을 일부 겹친다.</p>
+        </div>
+        <div class="rag-visualization__chunk-preview" aria-live="polite">
+          <span>분할 결과</span>
+          <div class="rag-visualization__chunk-grid" data-rag-chunk-grid></div>
+        </div>
+        <div class="rag-visualization__summary-grid">
+          <div><span>현재 설정</span><strong data-rag-chunk-setting>chunk_overlap=0</strong></div>
+          <div><span>겹치는 영역</span><strong data-rag-chunk-overlap>없음</strong></div>
+          <div><span>읽는 포인트</span><strong data-rag-chunk-message>청크 경계에서 문장이 나뉘면 앞뒤 연결이 약해질 수 있다.</strong></div>
+        </div>
+      </div>
+
+      <p class="rag-visualization__description" data-rag-chunk-description>Overlap이 없으면 각 청크가 서로 독립적으로 나뉜다. 실제 RecursiveCharacterTextSplitter의 결과는 구분자와 문서 구조에 따라 달라질 수 있다.</p>
+      <p class="rag-visualization__note">시각화의 문장은 이해를 위한 작은 예시다. 실습에서는 `chunk_size=500`, `chunk_overlap=0` 또는 `50`을 사용했고 기본 설정의 단위는 문자 길이다.</p>
+      <ol class="rag-visualization__fallback" data-rag-fallback hidden>
+        <li>Overlap 없음: 청크 1과 청크 2가 겹치지 않는다.</li>
+        <li>Overlap 있음: 청크 1의 끝부분이 청크 2의 시작 부분에 다시 포함된다.</li>
+      </ol>
+
+    {% when 'cosine' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive vector similarity</p>
+        <h3 id="{{ visualization_id }}-title">벡터의 방향과 코사인 유사도</h3>
+        <p>실습에서 사용한 세 벡터의 내적, 크기, 코사인 유사도를 직접 비교한다.</p>
+      </div>
+
+      <div class="rag-visualization__mode-tabs" role="tablist" aria-label="코사인 유사도 비교 대상 선택">
+        <button type="button" class="btn btn-outline-secondary btn-sm is-active" data-rag-cosine-select="ab" role="tab" aria-selected="true">A와 B</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-cosine-select="ac" role="tab" aria-selected="false">A와 C</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-cosine-select="bc" role="tab" aria-selected="false">B와 C</button>
+      </div>
+
+      <div class="rag-visualization__stage rag-visualization__cosine-stage">
+        <div class="rag-visualization__vector-grid" data-rag-cosine-vectors></div>
+        <div class="rag-visualization__metric-grid" aria-live="polite">
+          <div><span>내적</span><strong data-rag-cosine-dot>2</strong></div>
+          <div><span>벡터 크기</span><strong data-rag-cosine-norm>√3 · √3</strong></div>
+          <div><span>코사인 유사도</span><strong data-rag-cosine-result>0.6667</strong></div>
+        </div>
+        <div class="rag-visualization__calculation" data-rag-cosine-calculation>dot(A, B) / (norm(A) · norm(B)) = 2 / (√3 · √3) = 0.6667</div>
+      </div>
+
+      <p class="rag-visualization__description" data-rag-cosine-description>A와 B는 일부 차원에서 같은 값을 가지므로 유사도가 약 0.6667이다. 계산 결과는 벡터의 크기보다 방향을 비교한다는 점을 보여 준다.</p>
+      <p class="rag-visualization__note">4차원 실습 벡터를 임의로 2차원에 투영하지 않았다. 높은 유사도는 검색 기준의 하나일 뿐 문서의 사실성이나 답변의 정확성을 보장하지 않는다.</p>
+
+    {% when 'rag-flow' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive RAG pipeline</p>
+        <h3 id="{{ visualization_id }}-title">PDF가 답변 근거가 되기까지</h3>
+        <p>문서 인덱싱 과정과 사용자 질문 처리 과정을 나누어 RAG의 전체 데이터 흐름을 확인한다.</p>
+      </div>
+
+      <div class="rag-visualization__progress" aria-live="polite">
+        <strong data-rag-step-title>1단계 · PDF 로딩</strong>
+        <span data-rag-step-count>1 / 12</span>
+      </div>
+
+      <div class="rag-visualization__stage rag-visualization__flow-stage">
+        <section class="rag-visualization__flow-lane" aria-label="문서 인덱싱 과정">
+          <div class="rag-visualization__lane-heading"><span>문서 인덱싱</span><small>질문 전에 한 번 준비</small></div>
+          <div class="rag-visualization__flow-nodes">
+            <article class="rag-visualization__flow-node" data-rag-node="pdf"><span>원본</span><strong>PDF</strong><small>2020 경제금융용어 700선</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="document"><span>추출</span><strong>Document</strong><small>page_content + metadata</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="chunk"><span>분할</span><strong>Text Chunk</strong><small>검색 단위</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="embedding-model"><span>변환</span><strong>Embedding Model</strong><small>텍스트 → 벡터</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="embedding-vector"><span>결과</span><strong>Embedding Vector</strong><small>수치 표현</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="vector-store"><span>저장</span><strong>Vector Store</strong><small>문서 + 벡터 + metadata</small></article>
+          </div>
+        </section>
+
+        <section class="rag-visualization__flow-lane" aria-label="사용자 질문 처리 과정">
+          <div class="rag-visualization__lane-heading"><span>질의와 생성</span><small>질문마다 반복</small></div>
+          <div class="rag-visualization__flow-nodes">
+            <article class="rag-visualization__flow-node" data-rag-node="user-question"><span>입력</span><strong>User Question</strong><small>금융 용어 질문</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="query-vector"><span>변환</span><strong>Question Vector</strong><small>질문 임베딩</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="retriever"><span>검색</span><strong>Retriever</strong><small>유사 문서 조회</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="retrieved-docs"><span>결과</span><strong>Retrieved Documents</strong><small>최대 k=2</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="context"><span>조합</span><strong>Context</strong><small>page_content 결합</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="prompt"><span>구성</span><strong>Prompt</strong><small>context + question</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="llm"><span>생성</span><strong>LLM</strong><small>답변 생성</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="answer"><span>반환</span><strong>Answer</strong><small>응답 내용</small></article>
+            <article class="rag-visualization__flow-node" data-rag-node="interface"><span>표시</span><strong>Gradio UI</strong><small>사용자에게 출력</small></article>
+          </div>
+        </section>
+
+        <div class="rag-visualization__flow-summary" aria-live="polite">
+          <div><span>현재 데이터</span><strong data-rag-flow-data>PDF 파일</strong></div>
+          <div><span>처리 이유</span><strong data-rag-flow-reason>문서의 본문과 출처 정보를 읽어야 검색 준비를 시작할 수 있다.</strong></div>
+          <div><span>다음 이동</span><strong data-rag-flow-route>PDF → Document</strong></div>
+        </div>
+      </div>
+
+      <p class="rag-visualization__description" data-rag-flow-description>PDF 전체를 LLM에 매번 전달하지 않는다. 문서를 미리 임베딩해 저장하고 질문이 들어오면 관련 문서만 검색해 프롬프트에 포함한다.</p>
+      <p class="rag-visualization__note">실제 API를 호출하지 않는 교육용 시뮬레이션이다. 인덱싱이 끝난 문서는 변경되지 않는 한 매 질문마다 다시 임베딩하지 않으며, 질문 임베딩 모델과 답변을 만드는 LLM의 역할도 다르다.</p>
+      <div class="rag-visualization__controls" aria-label="RAG 단계 제어">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="previous" disabled>이전</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="reset" disabled>초기화</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="next">다음</button>
+      </div>
+      <ol class="rag-visualization__fallback" data-rag-fallback hidden>
+        <li>PDF를 Document로 읽고 필요한 데이터를 Text Chunk로 준비한다.</li>
+        <li>문서 임베딩과 metadata를 Vector Store에 저장한다.</li>
+        <li>질문을 임베딩하고 Retriever가 관련 문서 최대 2개를 찾는다.</li>
+        <li>검색 결과를 Context와 Prompt로 구성해 LLM에 전달하고 Gradio에 답변을 표시한다.</li>
+      </ol>
+
+    {% when 'messages' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive data structure</p>
+        <h3 id="{{ visualization_id }}-title">Tuples와 Messages 형식 비교</h3>
+        <p>같은 대화를 두 가지 배열 구조로 표현해 Gradio가 기대하는 메시지 모양의 차이를 확인한다.</p>
+      </div>
+
+      <div class="rag-visualization__message-stage">
+        <article class="rag-visualization__message-card is-before">
+          <div class="rag-visualization__message-heading"><span>기존 Tuples 형식</span><small>질문·답변 한 쌍</small></div>
+          <pre><code>chat_history
+└── Index 0
+    ├── Index 0: "비트코인이 궁금해"
+    └── Index 1: "비트코인은 디지털 자산의 한 종류야."</code></pre>
+          <p><code>(message, bot_message)</code>를 하나의 쌍으로 추가한다.</p>
+        </article>
+        <article class="rag-visualization__message-card is-after">
+          <div class="rag-visualization__message-heading"><span>변경된 Messages 형식</span><small>메시지별 role·content</small></div>
+          <pre><code>chat_history
+├── Index 0
+│   ├── role: "user"
+│   └── content: "비트코인이 궁금해"
+└── Index 1
+    ├── role: "assistant"
+    └── content: "비트코인은 디지털 자산의 한 종류야."</code></pre>
+          <p>각 메시지를 <code>role</code>과 <code>content</code>가 있는 Dictionary로 추가한다.</p>
+        </article>
+      </div>
+
+      <p class="rag-visualization__description">기존 예제의 검색·답변 로직은 유지하고 화면에 대화 기록을 추가하는 데이터 구조만 바꿨다. 이 예시의 답변은 형식 비교를 위한 교육용 문장이다.</p>
+      <p class="rag-visualization__note">Gradio의 실제 설치 버전은 실행 환경에서 확인해야 한다. 공식 Gradio 6 Migration Guide는 Chatbot과 ChatInterface에서 Tuples 형식이 제거되었고 role·content를 사용하는 Messages 형식을 요구한다고 설명한다.</p>
+  {% endcase %}
+</figure>
+
+<script defer src="{{ '/assets/js/interactive-layout.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/rag-visualization.js' | relative_url }}"></script>

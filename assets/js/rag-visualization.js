@@ -1,0 +1,225 @@
+(function () {
+  'use strict';
+
+  const roots = document.querySelectorAll('[data-rag-visualization]');
+
+  const setText = (root, selector, value) => {
+    const element = root.querySelector(selector);
+    if (element) element.textContent = value;
+  };
+
+  const setActiveButtons = (root, selector, value, dataKey) => {
+    root.querySelectorAll(selector).forEach((button) => {
+      const active = button.dataset[dataKey] === value;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
+  };
+
+  const commonSlots = {
+    progress: { selector: '.rag-visualization__progress', variable: '--rag-progress-height' },
+    stage: { selector: '.rag-visualization__stage', variable: '--rag-stage-height' },
+    description: { selector: '.rag-visualization__description', variable: '--rag-description-height' }
+  };
+
+  const initChunk = (root) => {
+    const modes = {
+      none: {
+        setting: 'chunk_overlap=0',
+        overlap: '없음',
+        message: '청크 경계에서 문장이 나뉘면 앞뒤 연결이 약해질 수 있다.',
+        description: 'Overlap이 없으면 각 청크가 서로 독립적으로 나뉜다. 실제 RecursiveCharacterTextSplitter의 결과는 구분자와 문서 구조에 따라 달라질 수 있다.',
+        chunks: [
+          { label: 'Chunk 1', text: '문서를 검색하려면 긴 내용을' },
+          { label: 'Chunk 2', text: '작은 청크로 나눈다. 청크 경계에서' },
+          { label: 'Chunk 3', text: '문맥이 끊길 수 있어 필요한 경우 앞뒤 내용을 일부 겹친다.' }
+        ]
+      },
+      overlap: {
+        setting: 'chunk_overlap=50',
+        overlap: '앞뒤 영역 일부',
+        message: '겹친 영역이 앞 청크의 끝과 다음 청크의 시작을 이어 준다.',
+        description: 'Overlap을 두면 앞 청크의 일부가 다음 청크에 반복된다. 문맥 유지에는 도움이 되지만 중복 저장과 처리 비용은 늘어난다.',
+        chunks: [
+          { label: 'Chunk 1', text: '문서를 검색하려면 긴 내용을 작은', overlap: '작은' },
+          { label: 'Chunk 2', text: '작은 청크로 나눈다. 청크 경계에서 문맥을', overlap: '작은' },
+          { label: 'Chunk 3', text: '문맥을 끊길 수 있어 필요한 경우 앞뒤 내용을 일부 겹친다.', overlap: '문맥을' }
+        ]
+      }
+    };
+
+    const render = (mode) => {
+      const data = modes[mode];
+      const grid = root.querySelector('[data-rag-chunk-grid]');
+      if (grid) {
+        grid.replaceChildren();
+        data.chunks.forEach((chunk) => {
+          const card = document.createElement('article');
+          card.className = 'rag-visualization__chunk-card';
+          const label = document.createElement('span');
+          label.textContent = chunk.label;
+          const text = document.createElement('p');
+          text.textContent = chunk.text;
+          card.append(label, text);
+          if (chunk.overlap) {
+            const overlap = document.createElement('small');
+            overlap.textContent = `Overlap · ${chunk.overlap}`;
+            overlap.className = 'is-overlap';
+            card.append(overlap);
+          }
+          grid.append(card);
+        });
+      }
+      setText(root, '[data-rag-chunk-setting]', data.setting);
+      setText(root, '[data-rag-chunk-overlap]', data.overlap);
+      setText(root, '[data-rag-chunk-message]', data.message);
+      setText(root, '[data-rag-chunk-description]', data.description);
+      setActiveButtons(root, '[data-rag-chunk-mode]', mode, 'ragChunkMode');
+    };
+
+    root.querySelectorAll('[data-rag-chunk-mode]').forEach((button) => {
+      button.addEventListener('click', () => render(button.dataset.ragChunkMode));
+    });
+
+    render('none');
+  };
+
+  const initCosine = (root) => {
+    const vectors = {
+      A: [0, 1, 1, 1],
+      B: [1, 0, 1, 1],
+      C: [2, 0, 2, 2]
+    };
+    const pairs = {
+      ab: ['A', 'B'],
+      ac: ['A', 'C'],
+      bc: ['B', 'C']
+    };
+
+    const dot = (left, right) => left.reduce((total, value, index) => total + value * right[index], 0);
+    const magnitude = (vector) => Math.sqrt(vector.reduce((total, value) => total + value * value, 0));
+    const formatMagnitude = (value) => {
+      const rounded = Number(value.toFixed(4));
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(4);
+    };
+
+    const render = (selection) => {
+      const [leftKey, rightKey] = pairs[selection];
+      const left = vectors[leftKey];
+      const right = vectors[rightKey];
+      const product = dot(left, right);
+      const leftMagnitude = magnitude(left);
+      const rightMagnitude = magnitude(right);
+      const similarity = product / (leftMagnitude * rightMagnitude);
+      const grid = root.querySelector('[data-rag-cosine-vectors]');
+
+      if (grid) {
+        grid.replaceChildren();
+        [leftKey, rightKey].forEach((key) => {
+          const card = document.createElement('article');
+          card.className = 'rag-visualization__vector-card';
+          const label = document.createElement('span');
+          label.textContent = `벡터 ${key}`;
+          const value = document.createElement('code');
+          value.textContent = `[${vectors[key].join(', ')}]`;
+          card.append(label, value);
+          grid.append(card);
+        });
+      }
+
+      const leftRoot = leftMagnitude === Math.sqrt(3) ? '√3' : '√12';
+      const rightRoot = rightMagnitude === Math.sqrt(3) ? '√3' : '√12';
+      setText(root, '[data-rag-cosine-dot]', String(product));
+      setText(root, '[data-rag-cosine-norm]', `${leftRoot} · ${rightRoot}`);
+      setText(root, '[data-rag-cosine-result]', similarity.toFixed(4));
+      setText(root, '[data-rag-cosine-calculation]', `dot(${leftKey}, ${rightKey}) / (norm(${leftKey}) · norm(${rightKey})) = ${product} / (${leftRoot} · ${rightRoot}) = ${similarity.toFixed(4)}`);
+      setText(root, '[data-rag-cosine-description]', selection === 'bc'
+        ? 'B와 C는 C가 B의 각 원소를 2배로 만든 벡터라 크기는 다르지만 방향이 같다. 그래서 코사인 유사도가 1이다.'
+        : `${leftKey}와 ${rightKey}의 코사인 유사도는 ${similarity.toFixed(4)}다. 벡터 크기보다 두 벡터가 가리키는 방향을 비교한다.`);
+      setActiveButtons(root, '[data-rag-cosine-select]', selection, 'ragCosineSelect');
+    };
+
+    root.querySelectorAll('[data-rag-cosine-select]').forEach((button) => {
+      button.addEventListener('click', () => render(button.dataset.ragCosineSelect));
+    });
+
+    render('ab');
+  };
+
+  const initFlow = (root) => {
+    const steps = [
+      { title: '1단계 · PDF 로딩', active: ['pdf', 'document'], data: '2020_경제금융용어 700선_게시.pdf', reason: 'PDF의 본문과 페이지 정보를 읽어 Document를 만든다.', route: 'PDF → Document', description: 'PDF 파일을 읽은 결과는 단순 문자열이 아니라 본문과 metadata를 담을 수 있는 Document 목록이다.' },
+      { title: '2단계 · 문서 전처리', active: ['document', 'chunk'], data: 'Document → Text Chunk', reason: '검색 단위가 될 수 있도록 필요한 문서 범위를 준비한다.', route: 'Document → Text Chunk', description: '최종 PDF 챗봇 예제는 해당 문서에 맞춰 texts[13:]과 texts[:-1]로 앞·뒤 데이터를 제외했다. 모든 PDF에 같은 인덱스를 적용하는 규칙은 아니다.' },
+      { title: '3단계 · 문서 임베딩 생성', active: ['chunk', 'embedding-model', 'embedding-vector'], data: 'Text Chunk → Embedding Vector', reason: '텍스트를 의미 비교가 가능한 수치 벡터로 변환한다.', route: 'Chunk → Vector', description: '문서 임베딩은 저장 단계에서 수행한다. 어떤 문장을 가까운 벡터로 표현할지는 임베딩 모델의 역할이다.' },
+      { title: '4단계 · Vector Store 저장', active: ['chunk', 'embedding-vector', 'vector-store'], data: '문서 + metadata + 벡터', reason: '질문이 들어왔을 때 다시 문서를 임베딩하지 않도록 저장한다.', route: 'Vector → Vector Store', description: '원본 내용과 metadata를 벡터와 함께 저장해야 검색 결과를 답변 문맥으로 다시 사용할 수 있다.' },
+      { title: '5단계 · 사용자 질문', active: ['user-question'], data: '"비트코인이 궁금해"', reason: '사용자가 문서에서 찾고 싶은 내용을 질문한다.', route: 'Question → Query Vector', description: '질의 파이프라인은 문서 인덱싱이 끝난 뒤 사용자의 질문으로 시작한다.' },
+      { title: '6단계 · 질문 임베딩', active: ['user-question', 'query-vector'], data: 'Question → Query Vector', reason: '질문도 문서와 비교할 수 있는 벡터로 바꾼다.', route: 'Query Vector → Retriever', description: '문서와 질문은 비교 가능한 같은 벡터 공간에 있어야 한다. 질문을 텍스트 그대로 Vector Store와 비교하지 않는다.' },
+      { title: '7단계 · 관련 문서 검색', active: ['query-vector', 'retriever', 'vector-store'], data: 'similarity_search(query)', reason: '질문 벡터와 가까운 문서 벡터를 찾는다.', route: 'Vector Store → Retriever', description: 'Retriever는 질문과 가까운 문서를 Vector Store에서 조회한다. 검색 기준은 Vector Store와 설정에 따라 달라질 수 있다.' },
+      { title: '8단계 · 검색 결과 제한', active: ['retriever', 'retrieved-docs'], data: 'Retrieved Documents · k=2', reason: '답변에 사용할 관련 문서를 최대 2개로 제한한다.', route: 'Retriever → Documents', description: '실습의 retriever는 search_kwargs={"k": 2}로 구성했다. k=2가 모든 RAG 서비스에서 최적이라는 의미는 아니다.' },
+      { title: '9단계 · Context 결합', active: ['retrieved-docs', 'context'], data: 'doc.page_content × 2', reason: '검색된 문서의 본문을 하나의 context로 합친다.', route: 'Documents → Context', description: 'query_rag()는 검색된 docs의 page_content를 줄바꿈으로 결합해 PromptTemplate에 전달할 context를 만든다.' },
+      { title: '10단계 · Prompt 구성', active: ['context', 'prompt'], data: 'context + question', reason: '검색 근거와 실제 질문을 하나의 프롬프트로 구성한다.', route: 'Context + Question → Prompt', description: '검색 결과에 없는 내용은 답변하지 않도록 지시할 수 있지만, 프롬프트만으로 정확성이 보장되는 것은 아니다.' },
+      { title: '11단계 · LLM 답변 생성', active: ['prompt', 'llm', 'answer'], data: 'ChatOpenAI(model="gpt-4.1")', reason: 'LLM이 프롬프트에 포함된 검색 결과를 바탕으로 답변을 생성한다.', route: 'Prompt → LLM → Answer', description: 'LLM이 PDF 전체를 직접 읽거나 Vector Store를 직접 검색하는 것이 아니다. 검색 결과가 포함된 프롬프트를 입력으로 받는다.' },
+      { title: '12단계 · Gradio에 표시', active: ['answer', 'interface'], data: 'response.content → chat_history', reason: 'Python 함수의 반환값을 사용자 인터페이스에 보여 준다.', route: 'Answer → Gradio UI', description: 'source_documents가 반환값에 포함되어도 원본 예제의 화면에 출처가 자동으로 표시되는 것은 아니다. 화면 표시와 LLM에 이전 대화를 전달하는 일도 구분해야 한다.' }
+    ];
+
+    let currentStep = 0;
+    const render = (index = currentStep) => {
+      const step = steps[index];
+      currentStep = index;
+      setText(root, '[data-rag-step-title]', step.title);
+      setText(root, '[data-rag-step-count]', `${index + 1} / ${steps.length}`);
+      setText(root, '[data-rag-flow-data]', step.data);
+      setText(root, '[data-rag-flow-reason]', step.reason);
+      setText(root, '[data-rag-flow-route]', step.route);
+      setText(root, '[data-rag-flow-description]', step.description);
+      root.querySelectorAll('[data-rag-node]').forEach((node) => {
+        const active = step.active.includes(node.dataset.ragNode);
+        node.dataset.state = active ? 'active' : 'idle';
+        node.setAttribute('aria-current', active ? 'step' : 'false');
+      });
+
+      const previous = root.querySelector('[data-rag-action="previous"]');
+      const reset = root.querySelector('[data-rag-action="reset"]');
+      const next = root.querySelector('[data-rag-action="next"]');
+      if (previous) previous.disabled = index === 0;
+      if (reset) reset.disabled = index === 0;
+      if (next) next.disabled = index === steps.length - 1;
+    };
+
+    const moveTo = (index) => {
+      currentStep = Math.max(0, Math.min(index, steps.length - 1));
+      render(currentStep);
+    };
+
+    root.querySelector('[data-rag-action="previous"]')?.addEventListener('click', () => moveTo(currentStep - 1));
+    root.querySelector('[data-rag-action="reset"]')?.addEventListener('click', () => moveTo(0));
+    root.querySelector('[data-rag-action="next"]')?.addEventListener('click', () => moveTo(currentStep + 1));
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') moveTo(currentStep - 1);
+      if (event.key === 'ArrowRight') moveTo(currentStep + 1);
+      if (event.key === 'Home') moveTo(0);
+      if (event.key === 'End') moveTo(steps.length - 1);
+    });
+
+    const lock = () => {
+      if (window.InteractiveLayout) {
+        window.InteractiveLayout.lockHeights({ root, renderStep: render, stepCount: steps.length, currentStep, slots: commonSlots });
+      } else {
+        render(currentStep);
+      }
+    };
+
+    render(0);
+    lock();
+    if (window.InteractiveLayout) window.InteractiveLayout.watchResize(lock);
+  };
+
+  roots.forEach((root) => {
+    if (root.dataset.ragInitialized === 'true') return;
+    root.dataset.ragInitialized = 'true';
+    const kind = root.dataset.ragKind;
+    if (kind === 'chunk') initChunk(root);
+    if (kind === 'cosine') initCosine(root);
+    if (kind === 'rag-flow') initFlow(root);
+  });
+})();
