@@ -23,27 +23,29 @@
   };
 
   const initChunk = (root) => {
+    const sourceChunks = [
+      '문서를 작은 청크로 나눈다.',
+      '각 청크는 검색 단위가 된다.',
+      '청크가 너무 작으면 문맥이 끊길 수 있다.'
+    ];
+
     const modes = {
       none: {
         setting: 'chunk_overlap=0',
         overlap: '없음',
-        message: '청크 경계에서 문장이 나뉘면 앞뒤 연결이 약해질 수 있다.',
-        description: 'Overlap이 없으면 각 청크가 서로 독립적으로 나뉜다. 실제 RecursiveCharacterTextSplitter의 결과는 구분자와 문서 구조에 따라 달라질 수 있다.',
-        chunks: [
-          { label: 'Chunk 1', text: '문서를 작은 청크로 나누면' },
-          { label: 'Chunk 2', text: '검색 단위를 만들 수 있다.' },
-          { label: 'Chunk 3', text: 'overlap은 앞뒤 문맥을 이어 준다.' }
-        ]
+        message: '청크마다 한 번씩만 포함되어 경계가 겹치지 않는다.',
+        description: 'Overlap이 없으면 같은 원문을 겹치지 않게 나눈다. 청크 경계에서 문맥이 끊길 수 있다.',
+        chunks: sourceChunks.map((text, index) => ({ label: `Chunk ${index + 1}`, text }))
       },
       overlap: {
         setting: 'chunk_overlap=50',
-        overlap: '앞뒤 영역 일부',
-        message: '앞 청크의 끝부분이 다음 청크의 시작에 반복된다.',
-        description: 'Overlap은 원문을 바꾸지 않는다. 앞 청크의 일부를 다음 청크에 반복해 경계 주변의 문맥을 보완한다.',
+        overlap: '앞 청크의 문장 일부',
+        message: '앞 청크의 끝부분이 다음 청크의 시작에 다시 포함된다.',
+        description: '같은 원문을 유지한 채 앞 청크의 끝부분을 다음 청크의 시작에 반복한다. 이 예시는 이해를 위해 문장 단위로 겹쳐 보인다.',
         chunks: [
-          { label: 'Chunk 1', text: '문서를 작은 청크로 나누면 검색', overlaps: ['검색'] },
-          { label: 'Chunk 2', text: '검색 단위를 만들 수 있다. overlap은', overlaps: ['검색', 'overlap은'] },
-          { label: 'Chunk 3', text: 'overlap은 앞뒤 문맥을 이어 준다.', overlaps: ['overlap은'] }
+          { label: 'Chunk 1', text: `${sourceChunks[0]} ${sourceChunks[1]}`, overlaps: [sourceChunks[1]] },
+          { label: 'Chunk 2', text: `${sourceChunks[1]} ${sourceChunks[2]}`, overlaps: [sourceChunks[1], sourceChunks[2]] },
+          { label: 'Chunk 3', text: sourceChunks[2], overlaps: [sourceChunks[2]] }
         ]
       }
     };
