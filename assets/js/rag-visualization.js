@@ -30,20 +30,20 @@
         message: '청크 경계에서 문장이 나뉘면 앞뒤 연결이 약해질 수 있다.',
         description: 'Overlap이 없으면 각 청크가 서로 독립적으로 나뉜다. 실제 RecursiveCharacterTextSplitter의 결과는 구분자와 문서 구조에 따라 달라질 수 있다.',
         chunks: [
-          { label: 'Chunk 1', text: '문서를 검색하려면 긴 내용을' },
-          { label: 'Chunk 2', text: '작은 청크로 나눈다. 청크 경계에서' },
-          { label: 'Chunk 3', text: '문맥이 끊길 수 있어 필요한 경우 앞뒤 내용을 일부 겹친다.' }
+          { label: 'Chunk 1', text: '문서를 작은 청크로 나누면' },
+          { label: 'Chunk 2', text: '검색 단위를 만들 수 있다.' },
+          { label: 'Chunk 3', text: 'overlap은 앞뒤 문맥을 이어 준다.' }
         ]
       },
       overlap: {
         setting: 'chunk_overlap=50',
         overlap: '앞뒤 영역 일부',
-        message: '겹친 영역이 앞 청크의 끝과 다음 청크의 시작을 이어 준다.',
-        description: 'Overlap을 두면 앞 청크의 일부가 다음 청크에 반복된다. 문맥 유지에는 도움이 되지만 중복 저장과 처리 비용은 늘어난다.',
+        message: '앞 청크의 끝부분이 다음 청크의 시작에 반복된다.',
+        description: 'Overlap은 원문을 바꾸지 않는다. 앞 청크의 일부를 다음 청크에 반복해 경계 주변의 문맥을 보완한다.',
         chunks: [
-          { label: 'Chunk 1', text: '문서를 검색하려면 긴 내용을 작은', overlap: '작은' },
-          { label: 'Chunk 2', text: '작은 청크로 나눈다. 청크 경계에서 문맥을', overlap: '작은' },
-          { label: 'Chunk 3', text: '문맥을 끊길 수 있어 필요한 경우 앞뒤 내용을 일부 겹친다.', overlap: '문맥을' }
+          { label: 'Chunk 1', text: '문서를 작은 청크로 나누면 검색', overlaps: ['검색'] },
+          { label: 'Chunk 2', text: '검색 단위를 만들 수 있다. overlap은', overlaps: ['검색', 'overlap은'] },
+          { label: 'Chunk 3', text: 'overlap은 앞뒤 문맥을 이어 준다.', overlaps: ['overlap은'] }
         ]
       }
     };
@@ -61,12 +61,12 @@
           const text = document.createElement('p');
           text.textContent = chunk.text;
           card.append(label, text);
-          if (chunk.overlap) {
+          (chunk.overlaps || []).forEach((value) => {
             const overlap = document.createElement('small');
-            overlap.textContent = `Overlap · ${chunk.overlap}`;
+            overlap.textContent = `Overlap · ${value}`;
             overlap.className = 'is-overlap';
             card.append(overlap);
-          }
+          });
           grid.append(card);
         });
       }

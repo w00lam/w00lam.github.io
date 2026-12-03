@@ -247,7 +247,7 @@
     grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr) auto;
     gap: 0.7rem;
 
-    --rag-stage-height: 42rem;
+    --rag-stage-height: 27rem;
   }
 
   &__flow-lane {
@@ -286,8 +286,8 @@
     align-content: start;
     gap: 0.25rem;
     min-width: 0;
-    min-height: 5rem;
-    padding: 0.6rem;
+    min-height: 4.2rem;
+    padding: 0.5rem;
     border: 1px solid var(--rag-border);
     border-radius: 0.45rem;
     opacity: 0.62;
@@ -302,12 +302,12 @@
     span,
     small {
       color: var(--rag-muted);
-      font-size: 0.68rem;
+      font-size: 0.64rem;
     }
 
     strong {
       color: var(--heading-color);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       overflow-wrap: anywhere;
     }
 
@@ -442,7 +442,7 @@
 
     &__cosine-stage { --rag-stage-height: 27rem; }
 
-    &__flow-stage { --rag-stage-height: 47rem; }
+    &__flow-stage { --rag-stage-height: 34rem; }
 
     &__flow-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
