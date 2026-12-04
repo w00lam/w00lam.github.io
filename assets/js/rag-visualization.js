@@ -216,6 +216,229 @@
     if (window.InteractiveLayout) window.InteractiveLayout.watchResize(lock);
   };
 
+  const setLoopActors = (root, activeActors) => {
+    const active = new Set(activeActors);
+    root.querySelectorAll('[data-react-actor]').forEach((actor) => {
+      actor.dataset.state = active.has(actor.dataset.reactActor) ? 'active' : 'idle';
+    });
+  };
+
+  const initReactLoop = (root) => {
+    const steps = [
+      {
+        title: '1단계 · 질문과 도구 목록',
+        active: ['question', 'prompt'],
+        tool: '아직 선택하지 않음',
+        input: '아직 출력하지 않음',
+        observation: '아직 실행하지 않음',
+        iteration: '0 / 10',
+        scratchpad: '(빈 문자열)',
+        description: '질문과 사용 가능한 도구를 프롬프트에 넣고 LLM 호출을 준비한다.'
+      },
+      {
+        title: '2단계 · LLM 호출',
+        active: ['prompt', 'llm'],
+        tool: 'LLM 출력 대기',
+        input: 'Question + tools + agent_scratchpad',
+        observation: '아직 실행하지 않음',
+        iteration: '1 / 10',
+        scratchpad: '(빈 문자열)',
+        description: '`_render_prompt()`가 도구 정보와 질문을 하나의 문자열로 구성하고 LLM을 호출한다.'
+      },
+      {
+        title: '3단계 · 미국 ICT 도구 선택',
+        active: ['llm', 'tool'],
+        tool: 'usa_ict_trend_searcher',
+        input: '미국 ICT 산업의 주요 정책 동향',
+        observation: '도구 실행 전',
+        iteration: '1 / 10',
+        scratchpad: 'Thought: 미국의 ICT 주요 정책 동향을 파악하기 위해 관련 도구를 사용해야 합니다.\nAction: usa_ict_trend_searcher\nAction Input: 미국 ICT 산업의 주요 정책 동향',
+        description: 'LLM이 도구 이름과 입력값을 문자열로 출력한다. 이 문자열 자체가 검색을 실행하지는 않는다.'
+      },
+      {
+        title: '4단계 · 미국 ICT 검색 결과',
+        active: ['tool', 'observation', 'scratchpad'],
+        tool: 'usa_ict_trend_searcher',
+        input: '미국 ICT 산업의 주요 정책 동향',
+        observation: '미국 ICT 정책 PDF의 반도체·AI·사이버보안 등 검색 결과',
+        iteration: '1 / 10',
+        scratchpad: 'Thought: 미국의 ICT 주요 정책 동향을 파악하기 위해 관련 도구를 사용해야 합니다.\nAction: usa_ict_trend_searcher\nAction Input: 미국 ICT 산업의 주요 정책 동향\nObservation: 미국 ICT 정책 PDF 검색 결과가 반환됨',
+        description: 'Python 코드가 `tool_map[tool].invoke(action_input)`을 실행하고 반환값을 Observation으로 바꾼다.'
+      },
+      {
+        title: '5단계 · 일본 ICT 도구 선택',
+        active: ['llm', 'tool', 'scratchpad'],
+        tool: 'japan_ict_trend_searcher',
+        input: '일본 ICT 산업의 주요 정책 동향',
+        observation: '이전 검색 결과를 확인한 뒤 다음 도구를 선택하는 중',
+        iteration: '2 / 10',
+        scratchpad: '...\nObservation: 미국 ICT 정책 PDF 검색 결과가 반환됨\n\nThought: 이제 일본의 ICT 주요 정책 동향을 조사하겠습니다.\nAction: japan_ict_trend_searcher\nAction Input: 일본 ICT 산업의 주요 정책 동향',
+        description: '앞선 Observation이 다음 판단의 입력이 된다. 복합 질문이라 일본 자료를 추가로 찾는다.'
+      },
+      {
+        title: '6단계 · 일본 ICT 검색 결과',
+        active: ['tool', 'observation', 'scratchpad'],
+        tool: 'japan_ict_trend_searcher',
+        input: '일본 ICT 산업의 주요 정책 동향',
+        observation: '일본 ICT 정책 PDF의 반도체·디지털 사회·6G 등 검색 결과',
+        iteration: '2 / 10',
+        scratchpad: '...\nObservation: 미국 ICT 정책 PDF 검색 결과가 반환됨\nThought: 일본의 ICT 주요 정책 동향을 조사하겠습니다.\nAction: japan_ict_trend_searcher\nAction Input: 일본 ICT 산업의 주요 정책 동향\nObservation: 일본 ICT 정책 PDF 검색 결과가 반환됨',
+        description: 'Observation이 Scratchpad에 누적되면서 비교에 필요한 근거가 한 프롬프트 안에 남는다.'
+      },
+      {
+        title: '7단계 · 미국 블록체인 도구 선택',
+        active: ['llm', 'tool', 'scratchpad'],
+        tool: 'usa_blockchain_trend_searcher',
+        input: '미국 블록체인 스타트업 지원 제도',
+        observation: '미국·일본 ICT 결과를 바탕으로 세 번째 검색을 준비',
+        iteration: '3 / 10',
+        scratchpad: '...\nObservation: 일본 ICT 정책 PDF 검색 결과가 반환됨\n\nThought: 이제 미국의 블록체인 스타트업 지원 제도를 조사하겠습니다.\nAction: usa_blockchain_trend_searcher\nAction Input: 미국 블록체인 스타트업 지원 제도',
+        description: '노트북에 저장된 복합 질의 로그에서는 세 번째로 미국 블록체인 도구를 선택했다.'
+      },
+      {
+        title: '8단계 · 세 번째 Observation 누적',
+        active: ['tool', 'observation', 'scratchpad'],
+        tool: 'usa_blockchain_trend_searcher',
+        input: '미국 블록체인 스타트업 지원 제도',
+        observation: '미국 블록체인 동향 PDF의 시장 진출·기술 실증 관련 검색 결과',
+        iteration: '3 / 10',
+        scratchpad: '...\nObservation: 미국 ICT 정책 PDF 검색 결과가 반환됨\nObservation: 일본 ICT 정책 PDF 검색 결과가 반환됨\nAction: usa_blockchain_trend_searcher\nAction Input: 미국 블록체인 스타트업 지원 제도\nObservation: 미국 블록체인 동향 PDF 검색 결과가 반환됨',
+        description: '도구 반환값은 문자열로 정리되어 다음 LLM 호출에 전달된다. 도구 실행은 여기서 Python 코드가 담당했다.'
+      },
+      {
+        title: '9단계 · 정보 충분성 판단',
+        active: ['scratchpad', 'llm'],
+        tool: '추가 도구 없음',
+        input: '누적 Observation을 바탕으로 최종 답변 작성',
+        observation: '세 자료의 근거가 Scratchpad에 있음',
+        iteration: '4 / 10',
+        scratchpad: '...\nObservation: 미국 ICT 정책 PDF 검색 결과가 반환됨\nObservation: 일본 ICT 정책 PDF 검색 결과가 반환됨\nObservation: 미국 블록체인 동향 PDF 검색 결과가 반환됨\n\nThought: 이제 최종 답변을 알겠습니다.',
+        description: '정보가 충분하다고 판단하면 더 이상 도구를 호출하지 않고 Final Answer를 준비한다.'
+      },
+      {
+        title: '10단계 · Final Answer 반환',
+        active: ['llm', 'final'],
+        tool: '도구 실행 종료',
+        input: '최종 답변을 한글로 작성',
+        observation: '최종 답변 반환',
+        iteration: '4 / 10 · 종료',
+        scratchpad: '...\nThought: 이제 최종 답변을 알겠습니다.\nFinal Answer: 미국과 일본의 ICT 정책을 비교하고 미국 블록체인 지원 내용을 정리한 답변',
+        description: 'Final Answer가 파싱되면 `run_react()`는 결과를 반환하고 불필요한 도구 실행을 이어 가지 않는다.'
+      }
+    ];
+
+    let currentStep = 0;
+    const render = (index = currentStep) => {
+      const step = steps[index];
+      currentStep = index;
+      setText(root, '[data-react-loop-step-title]', step.title);
+      setText(root, '[data-react-loop-step-count]', `${index + 1} / ${steps.length}`);
+      setText(root, '[data-react-loop-tool]', step.tool);
+      setText(root, '[data-react-loop-input]', step.input);
+      setText(root, '[data-react-loop-observation]', step.observation);
+      setText(root, '[data-react-loop-iteration]', step.iteration);
+      setText(root, '[data-react-loop-scratchpad]', step.scratchpad);
+      setText(root, '[data-react-loop-description]', step.description);
+      setLoopActors(root, step.active);
+      const previous = root.querySelector('[data-rag-action="previous"]');
+      const reset = root.querySelector('[data-rag-action="reset"]');
+      const next = root.querySelector('[data-rag-action="next"]');
+      if (previous) previous.disabled = index === 0;
+      if (reset) reset.disabled = index === 0;
+      if (next) next.disabled = index === steps.length - 1;
+    };
+    const moveTo = (index) => render(Math.max(0, Math.min(index, steps.length - 1)));
+    root.querySelector('[data-rag-action="previous"]')?.addEventListener('click', () => moveTo(currentStep - 1));
+    root.querySelector('[data-rag-action="reset"]')?.addEventListener('click', () => moveTo(0));
+    root.querySelector('[data-rag-action="next"]')?.addEventListener('click', () => moveTo(currentStep + 1));
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') moveTo(currentStep - 1);
+      if (event.key === 'ArrowRight') moveTo(currentStep + 1);
+      if (event.key === 'Home') moveTo(0);
+      if (event.key === 'End') moveTo(steps.length - 1);
+    });
+    const lock = () => window.InteractiveLayout?.lockHeights({ root, renderStep: render, stepCount: steps.length, currentStep, slots: commonSlots });
+    render(0);
+    lock();
+    window.InteractiveLayout?.watchResize(lock);
+  };
+
+  const initHistory = (root) => {
+    const q1 = '첫 번째 질문';
+    const a1 = '첫 번째 답변';
+    const q2 = '두 번째 질문';
+    const a2 = '두 번째 답변';
+    const steps = [
+      {
+        title: '1단계 · Ch02 튜플을 UI에 직접 반환',
+        internal: [],
+        ui: ['[message, bot_message]'],
+        context: '튜플 기반 chat_history를 Gradio Chatbot에 직접 반환한다.',
+        description: 'Python 내부에서는 가능한 표현이지만, Gradio가 요구하는 메시지 형식과 불일치할 수 있다.'
+      },
+      {
+        title: '2단계 · Ch02 role/content로 수정',
+        internal: [],
+        ui: ['{ role: "user", content: message }', '{ role: "assistant", content: bot_message }'],
+        context: '컴포넌트가 요구하는 Messages 형식으로 반환한다.',
+        description: 'Gradio UI에 전달하는 데이터만 role과 content를 가진 메시지 목록으로 바꿨다.'
+      },
+      {
+        title: '3단계 · Ch03 첫 질문 기록',
+        internal: [[q1, a1]],
+        ui: [{ role: 'user', content: q1 }, { role: 'assistant', content: a1 }],
+        context: '첫 질문은 화면에 표시되고 ConversationManager에도 다음 요청을 위해 저장된다.',
+        description: 'Ch03은 내부 기록에 튜플을 추가하는 동시에 Gradio history에는 별도의 메시지 객체를 추가한다.'
+      },
+      {
+        title: '4단계 · Ch03 두 번째 질문에 맥락 전달',
+        internal: [[q1, a1]],
+        ui: [{ role: 'user', content: q1 }, { role: 'assistant', content: a1 }, { role: 'user', content: q2 }],
+        context: `질문 1: ${q1}\n답변 1: ${a1}\n\n위 대화 맥락을 고려해서 다음 질문에 답변해주세요.\n\n${q2}`,
+        description: 'chat_history의 튜플을 순회해 문자열을 만들고 현재 질문 앞에 붙인다. LLM이 자동으로 기억하는 것이 아니다.'
+      },
+      {
+        title: '5단계 · 두 번째 답변을 각각 저장',
+        internal: [[q1, a1], [q2, a2]],
+        ui: [{ role: 'user', content: q1 }, { role: 'assistant', content: a1 }, { role: 'user', content: q2 }, { role: 'assistant', content: a2 }],
+        context: '두 번째 요청이 끝나면 내부 튜플과 UI 메시지가 각자의 목록에 추가된다.',
+        description: '내부 기록과 화면 기록은 같은 상태가 아니다. 데이터 전달 대상에 맞춰 자료형을 선택해야 한다.'
+      }
+    ];
+    const format = (value) => JSON.stringify(value, null, 2);
+    let currentStep = 0;
+    const render = (index = currentStep) => {
+      const step = steps[index];
+      currentStep = index;
+      setText(root, '[data-history-step-title]', step.title);
+      setText(root, '[data-history-step-count]', `${index + 1} / ${steps.length}`);
+      setText(root, '[data-history-internal]', format(step.internal));
+      setText(root, '[data-history-ui]', format(step.ui));
+      setText(root, '[data-history-context]', step.context);
+      setText(root, '[data-history-description]', step.description);
+      const previous = root.querySelector('[data-rag-action="previous"]');
+      const reset = root.querySelector('[data-rag-action="reset"]');
+      const next = root.querySelector('[data-rag-action="next"]');
+      if (previous) previous.disabled = index === 0;
+      if (reset) reset.disabled = index === 0;
+      if (next) next.disabled = index === steps.length - 1;
+    };
+    const moveTo = (index) => render(Math.max(0, Math.min(index, steps.length - 1)));
+    root.querySelector('[data-rag-action="previous"]')?.addEventListener('click', () => moveTo(currentStep - 1));
+    root.querySelector('[data-rag-action="reset"]')?.addEventListener('click', () => moveTo(0));
+    root.querySelector('[data-rag-action="next"]')?.addEventListener('click', () => moveTo(currentStep + 1));
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') moveTo(currentStep - 1);
+      if (event.key === 'ArrowRight') moveTo(currentStep + 1);
+      if (event.key === 'Home') moveTo(0);
+      if (event.key === 'End') moveTo(steps.length - 1);
+    });
+    const lock = () => window.InteractiveLayout?.lockHeights({ root, renderStep: render, stepCount: steps.length, currentStep, slots: commonSlots });
+    render(0);
+    lock();
+    window.InteractiveLayout?.watchResize(lock);
+  };
+
   roots.forEach((root) => {
     if (root.dataset.ragInitialized === 'true') return;
     root.dataset.ragInitialized = 'true';
@@ -223,5 +446,7 @@
     if (kind === 'chunk') initChunk(root);
     if (kind === 'cosine') initCosine(root);
     if (kind === 'rag-flow') initFlow(root);
+    if (kind === 'react-loop') initReactLoop(root);
+    if (kind === 'agent-history') initHistory(root);
   });
 })();

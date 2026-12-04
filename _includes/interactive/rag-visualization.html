@@ -163,6 +163,144 @@
 
       <p class="rag-visualization__description">기존 예제의 검색·답변 로직은 유지하고 화면에 대화 기록을 추가하는 데이터 구조만 바꿨다. 이 예시의 답변은 형식 비교를 위한 교육용 문장이다.</p>
       <p class="rag-visualization__note">Gradio의 실제 설치 버전은 실행 환경에서 확인해야 한다. 공식 Gradio 6 Migration Guide는 Chatbot과 ChatInterface에서 Tuples 형식이 제거되었고 role·content를 사용하는 Messages 형식을 요구한다고 설명한다.</p>
+
+    {% when 'agent-compare' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive architecture comparison</p>
+        <h3 id="{{ visualization_id }}-title">정해진 RAG 경로와 ReAct Agent의 선택 흐름</h3>
+        <p>어제의 단순 RAG 파이프라인과 오늘의 ReAct Agent를 같은 질문에서 비교한다.</p>
+      </div>
+
+      <div class="rag-visualization__compare-stage" aria-label="RAG와 ReAct Agent 실행 구조 비교">
+        <section class="rag-visualization__compare-lane is-rag">
+          <div class="rag-visualization__lane-heading"><span>단순 RAG 파이프라인</span><small>검색 경로가 코드에 정의됨</small></div>
+          <div class="rag-visualization__compare-nodes">
+            <article class="rag-visualization__compare-node"><span>입력</span><strong>사용자 질문</strong><small>질문 1개</small></article>
+            <i aria-hidden="true">→</i>
+            <article class="rag-visualization__compare-node"><span>검색</span><strong>Retriever</strong><small>정해진 검색 호출</small></article>
+            <i aria-hidden="true">→</i>
+            <article class="rag-visualization__compare-node"><span>근거</span><strong>검색 결과</strong><small>context 구성</small></article>
+            <i aria-hidden="true">→</i>
+            <article class="rag-visualization__compare-node"><span>생성</span><strong>LLM</strong><small>최종 답변</small></article>
+          </div>
+          <p class="rag-visualization__compare-note">검색이 필요한 위치와 횟수는 애플리케이션 코드가 정한다. 질문이 복합적이어도 기본 경로는 하나의 Retriever 호출로 고정되어 있다.</p>
+        </section>
+
+        <section class="rag-visualization__compare-lane is-agent">
+          <div class="rag-visualization__lane-heading"><span>ReAct Agent</span><small>LLM 출력에 따라 도구를 선택</small></div>
+          <div class="rag-visualization__compare-nodes">
+            <article class="rag-visualization__compare-node"><span>입력</span><strong>사용자 질문</strong><small>단일·복합 질문</small></article>
+            <i aria-hidden="true">→</i>
+            <article class="rag-visualization__compare-node"><span>판단</span><strong>LLM</strong><small>Thought · Action</small></article>
+            <i aria-hidden="true">→</i>
+            <article class="rag-visualization__compare-node"><span>실행</span><strong>검색 도구</strong><small>Action Input 전달</small></article>
+            <i aria-hidden="true">→</i>
+            <article class="rag-visualization__compare-node"><span>관찰</span><strong>검색 결과</strong><small>Observation</small></article>
+            <i aria-hidden="true">↺</i>
+            <article class="rag-visualization__compare-node"><span>종료</span><strong>Final Answer</strong><small>필요하면 다시 판단</small></article>
+          </div>
+          <p class="rag-visualization__compare-note">검색 결과를 확인한 뒤 다른 도구를 선택하거나 최종 답변을 반환할 수 있다. 그래서 호출 횟수와 비용이 질문마다 달라진다.</p>
+        </section>
+      </div>
+
+      <p class="rag-visualization__description">RAG와 Agent는 서로 대체하는 기술이 아니다. ReAct Agent가 선택하는 검색 도구가 RAG의 Retriever를 감싼 도구일 수 있다.</p>
+      <p class="rag-visualization__note">위 구조는 Ch02와 Ch03의 실행 흐름을 비교한 교육용 표현이다. 실제 Agent의 도구 선택 순서와 횟수는 LLM 출력에 따라 달라질 수 있다.</p>
+
+    {% when 'react-loop' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive ReAct loop</p>
+        <h3 id="{{ visualization_id }}-title">복합 질문을 처리하는 ReAct 실행 루프</h3>
+        <p>Ch03 Notebook의 복합 질문 로그를 참고해 Thought, Action, Observation, Scratchpad의 누적을 단계별로 확인한다.</p>
+      </div>
+
+      <div class="rag-visualization__progress" aria-live="polite">
+        <strong data-react-loop-step-title>1단계 · 질문과 도구 목록</strong>
+        <span data-react-loop-step-count>1 / 10</span>
+      </div>
+
+      <div class="rag-visualization__stage rag-visualization__react-stage" aria-live="polite">
+        <div class="rag-visualization__react-actors" role="list" aria-label="ReAct 실행 객체">
+          <article class="rag-visualization__react-actor" data-react-actor="question" role="listitem"><span>입력</span><strong>사용자 질문</strong><small>미국과 일본의 ICT 정책 비교 + 미국 블록체인 지원</small></article>
+          <article class="rag-visualization__react-actor" data-react-actor="prompt" role="listitem"><span>구성</span><strong>Prompt</strong><small>도구 목록 + 질문 + scratchpad</small></article>
+          <article class="rag-visualization__react-actor" data-react-actor="llm" role="listitem"><span>판단</span><strong>LLM</strong><small>Thought · Action · Action Input</small></article>
+          <article class="rag-visualization__react-actor" data-react-actor="tool" role="listitem"><span>실행</span><strong>Retriever Tool</strong><small>선택한 검색 도구</small></article>
+          <article class="rag-visualization__react-actor" data-react-actor="observation" role="listitem"><span>결과</span><strong>Observation</strong><small>실제 도구 반환값</small></article>
+          <article class="rag-visualization__react-actor" data-react-actor="scratchpad" role="listitem"><span>누적</span><strong>Scratchpad</strong><small>다음 호출에 전달할 중간 기록</small></article>
+          <article class="rag-visualization__react-actor" data-react-actor="final" role="listitem"><span>종료</span><strong>Final Answer</strong><small>정보가 충분해진 시점</small></article>
+        </div>
+
+        <div class="rag-visualization__react-status">
+          <div><span>현재 질문</span><strong data-react-loop-question>미국과 일본의 ICT 주요 정책의 공통점과 차이점을 설명해주고 미국의 블록체인 스타트업 지원 제도를 정리해 주세요.</strong></div>
+          <div><span>선택된 도구</span><strong data-react-loop-tool>아직 선택하지 않음</strong></div>
+          <div><span>Action Input</span><strong data-react-loop-input>아직 출력하지 않음</strong></div>
+          <div><span>Observation</span><strong data-react-loop-observation>아직 실행하지 않음</strong></div>
+          <div><span>현재 반복</span><strong data-react-loop-iteration>0 / 10</strong></div>
+        </div>
+
+        <div class="rag-visualization__react-scratchpad-wrap">
+          <div class="rag-visualization__lane-heading"><span>Scratchpad</span><small>긴 내용은 내부에서 스크롤</small></div>
+          <pre class="rag-visualization__react-scratchpad" data-react-loop-scratchpad>(빈 문자열)</pre>
+        </div>
+      </div>
+
+      <p class="rag-visualization__description" data-react-loop-description>질문과 사용 가능한 도구를 프롬프트에 넣고 LLM 호출을 준비한다.</p>
+      <p class="rag-visualization__note">단계는 실제 저장 로그를 이해하기 위한 고정 예시다. 실제 LLM은 같은 질문에서도 다른 도구 순서나 반복 횟수를 선택할 수 있으며, 이 시각화는 API를 호출하지 않는다.</p>
+      <div class="rag-visualization__controls" aria-label="ReAct 실행 단계 제어">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="previous" disabled>이전</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="reset" disabled>초기화</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="next">다음</button>
+      </div>
+      <ol class="rag-visualization__fallback" data-rag-fallback hidden>
+        <li>질문과 세 검색 도구를 프롬프트에 포함한다.</li>
+        <li>LLM이 미국 ICT 도구와 입력값을 출력한다.</li>
+        <li>Python 코드가 도구를 실행하고 Observation을 기록한다.</li>
+        <li>일본 ICT 도구와 미국 블록체인 도구를 차례로 실행한다.</li>
+        <li>정보가 충분해지면 Final Answer를 반환한다.</li>
+      </ol>
+
+    {% when 'agent-history' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive conversation state</p>
+        <h3 id="{{ visualization_id }}-title">내부 대화 기록과 Gradio history는 다르다</h3>
+        <p>같은 질문과 답변을 ConversationManager 내부 기록과 화면용 메시지 목록에 각각 필요한 형식으로 추가한다.</p>
+      </div>
+
+      <div class="rag-visualization__progress" aria-live="polite">
+        <strong data-history-step-title>1단계 · Ch02 튜플을 UI에 직접 반환</strong>
+        <span data-history-step-count>1 / 5</span>
+      </div>
+
+      <div class="rag-visualization__stage rag-visualization__history-stage" aria-live="polite">
+        <div class="rag-visualization__history-columns">
+          <section class="rag-visualization__history-card is-internal">
+            <div class="rag-visualization__lane-heading"><span>ConversationManager.chat_history</span><small>Python 내부 상태</small></div>
+            <pre data-history-internal>[]</pre>
+          </section>
+          <section class="rag-visualization__history-card is-ui">
+            <div class="rag-visualization__lane-heading"><span>Gradio history</span><small>컴포넌트 입력</small></div>
+            <pre data-history-ui>[]</pre>
+          </section>
+        </div>
+        <div class="rag-visualization__history-context">
+          <span>현재 요청에 전달되는 맥락</span>
+          <strong data-history-context>튜플 기록을 Gradio에 직접 반환하면 UI가 요구하는 형식과 맞지 않을 수 있다.</strong>
+        </div>
+      </div>
+
+      <p class="rag-visualization__description" data-history-description>Ch02의 튜플 기록은 Gradio Chatbot에 직접 반환됐다. 문제는 Python에서 튜플을 쓴 사실보다 외부 컴포넌트가 요구하는 데이터 계약이었다.</p>
+      <p class="rag-visualization__note">첫 두 단계는 Ch02의 형식 비교이고, 뒤 세 단계는 Ch03 코드의 내부 기록과 UI 기록을 분리해 표현한 교육용 상태다. 실제 Notebook은 기존 기록을 UI 메시지로 일괄 변환하지 않고 각 대상에 맞는 데이터를 따로 추가한다.</p>
+      <div class="rag-visualization__controls" aria-label="대화 기록 단계 제어">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="previous" disabled>이전</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="reset" disabled>초기화</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="next">다음</button>
+      </div>
+      <ol class="rag-visualization__fallback" data-rag-fallback hidden>
+        <li>Ch02: 튜플 목록을 Gradio에 직접 반환한다.</li>
+        <li>Ch02 수정: role/content 메시지 목록을 반환한다.</li>
+        <li>Ch03: 첫 질문을 내부 튜플과 UI 메시지에 각각 추가한다.</li>
+        <li>Ch03: 두 번째 질문에 첫 대화를 문자열 맥락으로 포함한다.</li>
+        <li>Ch03: 두 번째 답변도 두 상태에 각각 추가한다.</li>
+      </ol>
   {% endcase %}
 </figure>
 
