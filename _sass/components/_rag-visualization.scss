@@ -472,16 +472,16 @@
 
   &__react-stage {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto minmax(0, 0.9fr);
-    gap: 0.7rem;
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 0.7fr);
+    gap: 0.55rem;
 
-    --rag-stage-height: 34rem;
+    --rag-stage-height: 26rem;
   }
 
   &__react-actors {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.55rem;
+    gap: 0.4rem;
     align-content: start;
     overflow-y: auto;
   }
@@ -491,8 +491,8 @@
     align-content: start;
     gap: 0.2rem;
     min-width: 0;
-    min-height: 5.1rem;
-    padding: 0.6rem;
+    min-height: 4.25rem;
+    padding: 0.45rem;
     border: 1px solid var(--rag-border);
     border-radius: 0.45rem;
     opacity: 0.58;
@@ -522,15 +522,15 @@
   &__react-status {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.55rem;
+    gap: 0.4rem;
 
     > div {
       display: grid;
       align-content: start;
       gap: 0.25rem;
       min-width: 0;
-      min-height: 4.6rem;
-      padding: 0.6rem;
+      min-height: 3.65rem;
+      padding: 0.45rem;
       border: 1px solid var(--rag-border);
       border-radius: 0.45rem;
       background: var(--rag-surface);
@@ -547,6 +547,11 @@
       line-height: 1.4;
       overflow-wrap: anywhere;
     }
+
+    > div:first-child strong {
+      max-height: 2.8rem;
+      overflow-y: auto;
+    }
   }
 
   &__react-scratchpad-wrap {
@@ -562,8 +567,8 @@
 
   &__react-scratchpad {
     box-sizing: border-box;
-    height: 9rem;
-    min-height: 9rem;
+    height: 6.5rem;
+    min-height: 6.5rem;
     margin: 0;
     padding: 0.7rem;
     border: 1px solid var(--rag-border);
@@ -571,8 +576,8 @@
     background: color-mix(in srgb, var(--rag-bg) 75%, var(--rag-surface));
     color: var(--heading-color);
     font-family: var(--font-family-monospace, ui-monospace, SFMono-Regular, Consolas, monospace);
-    font-size: 0.72rem;
-    line-height: 1.5;
+    font-size: 0.68rem;
+    line-height: 1.4;
     overflow: auto;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -702,7 +707,7 @@
 
     &__compare-stage { min-height: 42rem; }
 
-    &__react-stage { --rag-stage-height: 48rem; }
+    &__react-stage { --rag-stage-height: 36rem; }
 
     &__react-actors,
     &__react-status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
