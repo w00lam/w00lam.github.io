@@ -301,6 +301,147 @@
         <li>Ch03: 두 번째 질문에 첫 대화를 문자열 맥락으로 포함한다.</li>
         <li>Ch03: 두 번째 답변도 두 상태에 각각 추가한다.</li>
       </ol>
+
+    {% when 'enterprise-architecture' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive enterprise architecture</p>
+        <h3 id="{{ visualization_id }}-title">분산된 기업 데이터와 Gemini Enterprise</h3>
+        <p>Data Source가 Connector와 Data Store를 거쳐 App과 사용자 요청으로 이어지는 논리적 관계를 확인한다.</p>
+      </div>
+
+      <div class="rag-visualization__stage rag-visualization__enterprise-architecture-stage" aria-live="polite">
+        <div class="rag-visualization__enterprise-flow" aria-label="기업 데이터 연결 구조">
+          <section class="rag-visualization__enterprise-column">
+            <div class="rag-visualization__lane-heading"><span>Data Source</span><small>원본 시스템</small></div>
+            <div class="rag-visualization__enterprise-node-list">
+              <button type="button" class="rag-visualization__enterprise-node" data-enterprise-architecture-node="crm" aria-pressed="true"><strong>CRM</strong><small>고객·영업 데이터</small></button>
+              <button type="button" class="rag-visualization__enterprise-node" data-enterprise-architecture-node="erp" aria-pressed="false"><strong>ERP</strong><small>주문·재고 데이터</small></button>
+              <button type="button" class="rag-visualization__enterprise-node" data-enterprise-architecture-node="docs" aria-pressed="false"><strong>문서 저장소</strong><small>PDF·매뉴얼</small></button>
+              <button type="button" class="rag-visualization__enterprise-node" data-enterprise-architecture-node="email" aria-pressed="false"><strong>이메일</strong><small>대화·회의록</small></button>
+              <button type="button" class="rag-visualization__enterprise-node" data-enterprise-architecture-node="database" aria-pressed="false"><strong>Database</strong><small>업무 데이터</small></button>
+            </div>
+          </section>
+          <span class="rag-visualization__enterprise-arrow" aria-hidden="true">→</span>
+          <section class="rag-visualization__enterprise-column">
+            <div class="rag-visualization__lane-heading"><span>연결·검색 구조</span><small>논리적 관계</small></div>
+            <div class="rag-visualization__enterprise-node-list">
+              <article class="rag-visualization__enterprise-node is-static"><strong>Data Connector</strong><small>인증·연결·조회</small></article>
+              <article class="rag-visualization__enterprise-node is-static"><strong>Data Store</strong><small>검색에 쓰는 데이터 구조</small></article>
+            </div>
+          </section>
+          <span class="rag-visualization__enterprise-arrow" aria-hidden="true">→</span>
+          <section class="rag-visualization__enterprise-column">
+            <div class="rag-visualization__lane-heading"><span>App</span><small>검색·답변·Agent</small></div>
+            <article class="rag-visualization__enterprise-node is-app"><strong>Gemini Enterprise App</strong><small>연결된 Data Store 활용</small></article>
+          </section>
+          <span class="rag-visualization__enterprise-arrow" aria-hidden="true">→</span>
+          <section class="rag-visualization__enterprise-column">
+            <div class="rag-visualization__lane-heading"><span>User</span><small>질문·업무 요청</small></div>
+            <article class="rag-visualization__enterprise-node is-user"><strong>사용자</strong><small>허용된 데이터만 활용</small></article>
+          </section>
+        </div>
+        <div class="rag-visualization__enterprise-summary">
+          <span>선택한 Data Source</span>
+          <strong data-enterprise-architecture-title>CRM</strong>
+          <p data-enterprise-architecture-description>고객과 영업 기회가 있는 원본 시스템이다. Connector가 이 데이터에 접근하는 방식과 권한 설정이 검색 범위에 영향을 준다.</p>
+        </div>
+      </div>
+
+      <p class="rag-visualization__description">Data Connector와 Data Store는 모든 데이터를 하나의 물리적 데이터베이스로 복제한다는 뜻이 아니다. 연결 방식에 따라 원본을 직접 조회하거나 인덱스에 적재할 수 있다.</p>
+      <p class="rag-visualization__note">실제 기업 데이터를 사용하지 않는 교육용 구조다. 선택한 카드는 관계를 이해하기 위한 강조 표시이며, Gemini Enterprise의 공개되지 않은 내부 배선이나 구현 로그를 재현하지 않는다.</p>
+      <ol class="rag-visualization__fallback" data-rag-fallback hidden>
+        <li>CRM, ERP, 문서 저장소, 이메일, Database는 서로 다른 Data Source다.</li>
+        <li>Data Connector가 원본과 Gemini Enterprise를 연결한다.</li>
+        <li>Data Store가 검색에 활용할 데이터 구조를 제공한다.</li>
+        <li>App은 연결된 Data Store를 이용해 사용자에게 검색과 답변을 제공한다.</li>
+      </ol>
+
+    {% when 'enterprise-query' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive query processing</p>
+        <h3 id="{{ visualization_id }}-title">기업용 AI의 질문 처리 흐름</h3>
+        <p>자연어 요청이 Routing, Agent, Search를 거쳐 결과로 이어지는 개념적 단계를 확인한다.</p>
+      </div>
+
+      <div class="rag-visualization__progress" aria-live="polite">
+        <strong data-enterprise-query-step-title>1단계 · Query Input</strong>
+        <span data-enterprise-query-step-count>1 / 5</span>
+      </div>
+
+      <div class="rag-visualization__stage rag-visualization__enterprise-query-stage" aria-live="polite">
+        <div class="rag-visualization__enterprise-query-flow">
+          <article class="rag-visualization__enterprise-query-node" data-enterprise-query-node="input"><span>입력</span><strong>Query Input</strong><small>사용자 질문</small></article>
+          <span aria-hidden="true">→</span>
+          <article class="rag-visualization__enterprise-query-node" data-enterprise-query-node="routing"><span>분류</span><strong>Intelligent Routing</strong><small>처리 경로 결정</small></article>
+          <span aria-hidden="true">→</span>
+          <article class="rag-visualization__enterprise-query-node" data-enterprise-query-node="selection"><span>선택</span><strong>Agent Selection</strong><small>필요한 Agent</small></article>
+          <span aria-hidden="true">→</span>
+          <article class="rag-visualization__enterprise-query-node" data-enterprise-query-node="search"><span>실행</span><strong>Search / Agent</strong><small>검색·도구 호출</small></article>
+          <span aria-hidden="true">→</span>
+          <article class="rag-visualization__enterprise-query-node" data-enterprise-query-node="output"><span>생성</span><strong>Output Generation</strong><small>답변·출처·작업 결과</small></article>
+        </div>
+        <div class="rag-visualization__enterprise-query-status">
+          <div><span>현재 요청</span><strong data-enterprise-query-request>지난 분기 고객별 매출과 관련 영업 자료를 정리해 줘.</strong></div>
+          <div><span>현재 데이터</span><strong data-enterprise-query-data>사용자 질문</strong></div>
+          <div><span>현재 처리</span><strong data-enterprise-query-reason>요청을 자연어 입력으로 받는다.</strong></div>
+          <div><span>다음 경로</span><strong data-enterprise-query-route>Query Input → Intelligent Routing</strong></div>
+        </div>
+      </div>
+
+      <p class="rag-visualization__description" data-enterprise-query-description>사용자의 질문이 들어오면 처리 경로를 판단하기 위한 입력으로 사용한다. 이 단계에서는 아직 특정 Agent나 검색 결과를 실행했다고 보지 않는다.</p>
+      <p class="rag-visualization__note">실제 내부 처리 로그가 아닌 교육용 고정 예시다. 모든 요청이 다섯 단계를 같은 순서로 거치거나, 검색과 Agent 호출을 항상 수행한다고 볼 수 없다.</p>
+      <div class="rag-visualization__controls" aria-label="Gemini Enterprise 쿼리 처리 단계 제어">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="previous" disabled>이전</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="reset" disabled>초기화</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="next">다음</button>
+      </div>
+      <ol class="rag-visualization__fallback" data-rag-fallback hidden>
+        <li>Query Input에서 자연어 질문을 받는다.</li>
+        <li>Intelligent Routing이 처리 경로를 판단한다.</li>
+        <li>필요하면 Agent를 선택한다.</li>
+        <li>질의를 다시 쓰거나 Search와 Agent를 호출한다.</li>
+        <li>검색·처리 결과를 답변과 출처로 생성한다.</li>
+      </ol>
+
+    {% when 'enterprise-access' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive access control</p>
+        <h3 id="{{ visualization_id }}-title">사용자 권한이 검색 결과를 바꾼다</h3>
+        <p>같은 기업 데이터에 연결된 App이라도 사용자에 따라 검색과 답변에 사용할 수 있는 데이터가 달라질 수 있다.</p>
+      </div>
+
+      <div class="rag-visualization__mode-tabs" role="tablist" aria-label="권한 비교 사용자 선택">
+        <button type="button" class="btn btn-outline-secondary btn-sm is-active" data-enterprise-user="domingo" role="tab" aria-selected="true">Domingo</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-enterprise-user="full" role="tab" aria-selected="false">가상 전체 접근 사용자</button>
+      </div>
+
+      <div class="rag-visualization__stage rag-visualization__enterprise-access-stage" aria-live="polite">
+        <div class="rag-visualization__access-chain">
+          <article class="rag-visualization__access-step"><span>1</span><strong>Authentication</strong><small>사용자 식별</small></article>
+          <span aria-hidden="true">→</span>
+          <article class="rag-visualization__access-step"><span>2</span><strong>Authorization / ACL</strong><small>접근 범위 확인</small></article>
+          <span aria-hidden="true">→</span>
+          <article class="rag-visualization__access-step"><span>3</span><strong>검색·답변</strong><small>허용된 데이터만 사용</small></article>
+        </div>
+        <div class="rag-visualization__access-resource-grid">
+          <article class="rag-visualization__access-resource" data-enterprise-resource="opportunities"><strong>Opportunities</strong><span data-enterprise-access-state>허용</span><small data-enterprise-access-detail>검색 결과에 포함 가능</small></article>
+          <article class="rag-visualization__access-resource" data-enterprise-resource="segments"><strong>Segments</strong><span data-enterprise-access-state>허용</span><small data-enterprise-access-detail>검색 결과에 포함 가능</small></article>
+          <article class="rag-visualization__access-resource" data-enterprise-resource="accounts"><strong>Accounts</strong><span data-enterprise-access-state>접근 제한</span><small data-enterprise-access-detail>검색 결과에서 제외</small></article>
+          <article class="rag-visualization__access-resource" data-enterprise-resource="users"><strong>Users</strong><span data-enterprise-access-state>접근 제한</span><small data-enterprise-access-detail>검색 결과에서 제외</small></article>
+        </div>
+        <div class="rag-visualization__access-result">
+          <span>AI Response에 사용할 수 있는 근거</span>
+          <strong data-enterprise-access-result>Opportunities · Segments</strong>
+        </div>
+      </div>
+
+      <p class="rag-visualization__description" data-enterprise-access-description>Domingo는 Opportunities와 Segments에만 접근할 수 있다. Accounts와 Users의 실제 내용은 검색 결과와 LLM context에 포함하지 않는다는 논리적 모델이다.</p>
+      <p class="rag-visualization__note">교육 자료의 Domingo 사례를 바탕으로 만든 개념도다. 전체 접근 사용자는 설명용 가상 사용자이며 실제 인물이나 조직의 권한 정책을 뜻하지 않는다. Gemini Enterprise의 내부 인증·인가 검사 순서를 재현하지 않는다.</p>
+      <ol class="rag-visualization__fallback" data-rag-fallback hidden>
+        <li>Domingo: Opportunities와 Segments는 허용, Accounts와 Users는 제한된다.</li>
+        <li>가상 전체 접근 사용자: 네 가지 예시 데이터 모두 허용된다.</li>
+        <li>검색과 답변에는 선택한 사용자가 접근할 수 있는 데이터만 사용한다.</li>
+      </ol>
   {% endcase %}
 </figure>
 

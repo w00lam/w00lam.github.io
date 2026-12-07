@@ -439,6 +439,172 @@
     window.InteractiveLayout?.watchResize(lock);
   };
 
+  const initEnterpriseArchitecture = (root) => {
+    const descriptions = {
+      crm: {
+        title: 'CRM',
+        description: '고객과 영업 기회가 있는 원본 시스템이다. Connector가 이 데이터에 접근하는 방식과 권한 설정이 검색 범위에 영향을 준다.'
+      },
+      erp: {
+        title: 'ERP',
+        description: '주문과 재고 같은 업무 데이터가 있는 원본 시스템이다. 다른 시스템의 데이터와 함께 조회하려면 연결 대상과 검색 범위를 구성해야 한다.'
+      },
+      docs: {
+        title: '문서 저장소',
+        description: 'PDF와 매뉴얼처럼 비정형 문서가 있는 원본이다. 문서 내용과 출처 정보를 검색에 활용할 수 있지만, 접근 권한도 함께 고려해야 한다.'
+      },
+      email: {
+        title: '이메일',
+        description: '대화와 회의록이 있는 원본이다. 자연어 질문에 활용하려면 연결 방식, 검색 대상, 사용자별 접근 범위를 명확히 해야 한다.'
+      },
+      database: {
+        title: 'Database',
+        description: '서비스나 업무 데이터가 구조화되어 있는 원본이다. Data Connector와 Data Store의 구성은 데이터 형식과 연결 방식에 따라 달라질 수 있다.'
+      }
+    };
+
+    const render = (key) => {
+      const data = descriptions[key];
+      setText(root, '[data-enterprise-architecture-title]', data.title);
+      setText(root, '[data-enterprise-architecture-description]', data.description);
+      root.querySelectorAll('[data-enterprise-architecture-node]').forEach((node) => {
+        const active = node.dataset.enterpriseArchitectureNode === key;
+        node.classList.toggle('is-selected', active);
+        node.setAttribute('aria-pressed', String(active));
+      });
+    };
+
+    root.querySelectorAll('[data-enterprise-architecture-node]').forEach((button) => {
+      button.addEventListener('click', () => render(button.dataset.enterpriseArchitectureNode));
+    });
+
+    render('crm');
+  };
+
+  const initEnterpriseQuery = (root) => {
+    const steps = [
+      {
+        title: '1단계 · Query Input',
+        active: ['input'],
+        data: '사용자 질문',
+        reason: '요청을 자연어 입력으로 받는다.',
+        route: 'Query Input → Intelligent Routing',
+        description: '사용자의 질문이 들어오면 처리 경로를 판단하기 위한 입력으로 사용한다. 이 단계에서는 아직 특정 Agent나 검색 결과를 실행했다고 보지 않는다.'
+      },
+      {
+        title: '2단계 · Intelligent Routing',
+        active: ['input', 'routing'],
+        data: '질문의 목적과 특징',
+        reason: '검색, Agent, 여러 데이터 활용 중 필요한 처리 경로를 판단한다.',
+        route: 'Routing → Agent Selection 또는 Search',
+        description: 'Routing은 요청의 종류와 처리 경로를 정하는 개념적인 단계다. 특정 Agent를 선택했다는 의미와는 구분해야 한다.'
+      },
+      {
+        title: '3단계 · Agent Selection',
+        active: ['routing', 'selection'],
+        data: '영업 자료 정리 Agent',
+        reason: '요청에 맞는 Agent가 필요한 경우 선택한다.',
+        route: 'Agent Selection → Search / Agent',
+        description: '예시 요청에서는 영업 자료를 다루는 Agent가 필요할 수 있다. Agent의 실제 존재와 동작 범위는 연결된 설정에 따라 달라진다.'
+      },
+      {
+        title: '4단계 · Search 또는 Agent Invocation',
+        active: ['selection', 'search'],
+        data: 'CRM 매출 + 영업 문서',
+        reason: '허용된 데이터 소스에서 검색하거나 선택된 Agent와 도구를 호출한다.',
+        route: 'Search / Agent → Output Generation',
+        description: '정형 데이터와 문서 자료를 함께 활용할 수 있지만, 실제 검색 대상은 연결되어 있고 사용자에게 허용된 데이터로 제한된다.'
+      },
+      {
+        title: '5단계 · Output Generation',
+        active: ['search', 'output'],
+        data: '요약 답변 + 출처',
+        reason: '검색 결과와 처리 결과를 요청에 맞는 형식으로 생성한다.',
+        route: 'Output Generation · 종료',
+        description: '답변, 요약, 출처, 업무 수행 단계 등 지원되는 결과를 반환한다. 모든 요청이 같은 단계를 모두 거친다고 볼 수는 없다.'
+      }
+    ];
+
+    let currentStep = 0;
+    const render = (index = currentStep) => {
+      const step = steps[index];
+      currentStep = index;
+      setText(root, '[data-enterprise-query-step-title]', step.title);
+      setText(root, '[data-enterprise-query-step-count]', `${index + 1} / ${steps.length}`);
+      setText(root, '[data-enterprise-query-data]', step.data);
+      setText(root, '[data-enterprise-query-reason]', step.reason);
+      setText(root, '[data-enterprise-query-route]', step.route);
+      setText(root, '[data-enterprise-query-description]', step.description);
+      root.querySelectorAll('[data-enterprise-query-node]').forEach((node) => {
+        const active = step.active.includes(node.dataset.enterpriseQueryNode);
+        node.dataset.state = active ? 'active' : 'idle';
+        node.setAttribute('aria-current', active ? 'step' : 'false');
+      });
+
+      const previous = root.querySelector('[data-rag-action="previous"]');
+      const reset = root.querySelector('[data-rag-action="reset"]');
+      const next = root.querySelector('[data-rag-action="next"]');
+      if (previous) previous.disabled = index === 0;
+      if (reset) reset.disabled = index === 0;
+      if (next) next.disabled = index === steps.length - 1;
+    };
+    const moveTo = (index) => render(Math.max(0, Math.min(index, steps.length - 1)));
+    root.querySelector('[data-rag-action="previous"]')?.addEventListener('click', () => moveTo(currentStep - 1));
+    root.querySelector('[data-rag-action="reset"]')?.addEventListener('click', () => moveTo(0));
+    root.querySelector('[data-rag-action="next"]')?.addEventListener('click', () => moveTo(currentStep + 1));
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') moveTo(currentStep - 1);
+      if (event.key === 'ArrowRight') moveTo(currentStep + 1);
+      if (event.key === 'Home') moveTo(0);
+      if (event.key === 'End') moveTo(steps.length - 1);
+    });
+    const lock = () => window.InteractiveLayout?.lockHeights({ root, renderStep: render, stepCount: steps.length, currentStep, slots: commonSlots });
+    render(0);
+    lock();
+    window.InteractiveLayout?.watchResize(lock);
+  };
+
+  const initEnterpriseAccess = (root) => {
+    const access = {
+      domingo: {
+        allowed: ['opportunities', 'segments'],
+        description: 'Domingo는 Opportunities와 Segments에만 접근할 수 있다. Accounts와 Users의 실제 내용은 검색 결과와 LLM context에 포함하지 않는다는 논리적 모델이다.'
+      },
+      full: {
+        allowed: ['opportunities', 'segments', 'accounts', 'users'],
+        description: '가상 전체 접근 사용자는 네 가지 예시 데이터에 접근할 수 있다. 실제 조직의 모든 사용자가 이 권한을 가져야 한다는 의미는 아니다.'
+      }
+    };
+    const labels = {
+      opportunities: 'Opportunities',
+      segments: 'Segments',
+      accounts: 'Accounts',
+      users: 'Users'
+    };
+
+    const render = (user) => {
+      const data = access[user];
+      setActiveButtons(root, '[data-enterprise-user]', user, 'enterpriseUser');
+      root.querySelectorAll('[data-enterprise-resource]').forEach((resource) => {
+        const key = resource.dataset.enterpriseResource;
+        const allowed = data.allowed.includes(key);
+        resource.dataset.state = allowed ? 'allowed' : 'restricted';
+        resource.setAttribute('aria-label', `${labels[key]}: ${allowed ? '허용' : '접근 제한'}`);
+        const state = resource.querySelector('[data-enterprise-access-state]');
+        const detail = resource.querySelector('[data-enterprise-access-detail]');
+        if (state) state.textContent = allowed ? '허용' : '접근 제한';
+        if (detail) detail.textContent = allowed ? '검색 결과에 포함 가능' : '검색 결과에서 제외';
+      });
+      setText(root, '[data-enterprise-access-result]', data.allowed.map((key) => labels[key]).join(' · '));
+      setText(root, '[data-enterprise-access-description]', data.description);
+    };
+
+    root.querySelectorAll('[data-enterprise-user]').forEach((button) => {
+      button.addEventListener('click', () => render(button.dataset.enterpriseUser));
+    });
+    render('domingo');
+  };
+
   roots.forEach((root) => {
     if (root.dataset.ragInitialized === 'true') return;
     root.dataset.ragInitialized = 'true';
@@ -448,5 +614,8 @@
     if (kind === 'rag-flow') initFlow(root);
     if (kind === 'react-loop') initReactLoop(root);
     if (kind === 'agent-history') initHistory(root);
+    if (kind === 'enterprise-architecture') initEnterpriseArchitecture(root);
+    if (kind === 'enterprise-query') initEnterpriseQuery(root);
+    if (kind === 'enterprise-access') initEnterpriseAccess(root);
   });
 })();
