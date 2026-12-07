@@ -659,24 +659,26 @@
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
     gap: 0.75rem;
-
-    --rag-stage-height: 33rem;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
   }
 
   &__enterprise-flow {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr) auto minmax(0, 0.9fr) auto minmax(0, 0.8fr);
     gap: 0.45rem;
-    align-items: stretch;
+    align-items: start;
     min-height: 0;
   }
 
   &__enterprise-column {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
     gap: 0.55rem;
     min-width: 0;
     min-height: 0;
+    align-content: start;
     padding: 0.75rem;
     border: 1px solid var(--rag-border);
     border-radius: calc(v.$radius-lg - 0.15rem);
@@ -698,13 +700,14 @@
     width: 100%;
     min-width: 0;
     min-height: 0;
+    align-self: start;
     padding: 0.65rem;
     border: 1px solid var(--rag-border);
     border-radius: 0.45rem;
     background: color-mix(in srgb, var(--rag-bg) 70%, var(--rag-surface));
     color: var(--heading-color);
     text-align: left;
-    overflow-y: auto;
+    overflow: visible;
 
     &:not(.is-static) {
       cursor: pointer;
@@ -743,6 +746,7 @@
   &__enterprise-arrow {
     display: grid;
     place-items: center;
+    align-self: center;
     color: var(--rag-accent);
     font-size: 1.15rem;
     font-weight: 700;
@@ -1032,7 +1036,10 @@
 
     &__history-card pre { height: 11rem; min-height: 11rem; }
 
-    &__enterprise-architecture-stage { --rag-stage-height: 46rem; }
+    &__enterprise-architecture-stage {
+      height: auto;
+      min-height: 0;
+    }
 
     &__enterprise-flow {
       grid-template-columns: 1fr;
