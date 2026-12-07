@@ -271,6 +271,8 @@
     small {
       color: var(--rag-muted);
       font-size: 0.72rem;
+      overflow-wrap: anywhere;
+      text-align: right;
     }
   }
 
@@ -658,7 +660,7 @@
     grid-template-rows: minmax(0, 1fr) auto;
     gap: 0.75rem;
 
-    --rag-stage-height: 29rem;
+    --rag-stage-height: 33rem;
   }
 
   &__enterprise-flow {
@@ -674,10 +676,12 @@
     grid-template-rows: auto minmax(0, 1fr);
     gap: 0.55rem;
     min-width: 0;
+    min-height: 0;
     padding: 0.75rem;
     border: 1px solid var(--rag-border);
     border-radius: calc(v.$radius-lg - 0.15rem);
     background: var(--rag-surface);
+    overflow: hidden;
   }
 
   &__enterprise-node-list {
@@ -693,12 +697,14 @@
     gap: 0.22rem;
     width: 100%;
     min-width: 0;
+    min-height: 0;
     padding: 0.65rem;
     border: 1px solid var(--rag-border);
     border-radius: 0.45rem;
     background: color-mix(in srgb, var(--rag-bg) 70%, var(--rag-surface));
     color: var(--heading-color);
     text-align: left;
+    overflow-y: auto;
 
     &:not(.is-static) {
       cursor: pointer;
@@ -1026,7 +1032,7 @@
 
     &__history-card pre { height: 11rem; min-height: 11rem; }
 
-    &__enterprise-architecture-stage { --rag-stage-height: 42rem; }
+    &__enterprise-architecture-stage { --rag-stage-height: 46rem; }
 
     &__enterprise-flow {
       grid-template-columns: 1fr;
