@@ -312,7 +312,7 @@
       <div class="rag-visualization__stage rag-visualization__enterprise-architecture-stage" aria-live="polite">
         <div class="rag-visualization__enterprise-flow" aria-label="기업 데이터 연결 구조">
           <section class="rag-visualization__enterprise-column">
-            <div class="rag-visualization__lane-heading"><span>Data Source</span><small>원본 시스템</small></div>
+            <div class="rag-visualization__lane-heading rag-visualization__enterprise-heading"><span>Data Source</span><small>원본 시스템</small></div>
             <div class="rag-visualization__enterprise-node-list">
               <button type="button" class="rag-visualization__enterprise-node" data-enterprise-architecture-node="crm" aria-pressed="true"><strong>CRM</strong><small>고객·영업 데이터</small></button>
               <button type="button" class="rag-visualization__enterprise-node" data-enterprise-architecture-node="erp" aria-pressed="false"><strong>ERP</strong><small>주문·재고 데이터</small></button>
@@ -323,7 +323,7 @@
           </section>
           <span class="rag-visualization__enterprise-arrow" aria-hidden="true">→</span>
           <section class="rag-visualization__enterprise-column">
-            <div class="rag-visualization__lane-heading"><span>연결·검색 구조</span><small>논리적 관계</small></div>
+            <div class="rag-visualization__lane-heading rag-visualization__enterprise-heading"><span>연결·검색 구조</span><small>논리적 관계</small></div>
             <div class="rag-visualization__enterprise-node-list">
               <article class="rag-visualization__enterprise-node is-static"><strong>Data Connector</strong><small>인증·연결·조회</small></article>
               <article class="rag-visualization__enterprise-node is-static"><strong>Data Store</strong><small>검색에 쓰는 데이터 구조</small></article>
@@ -331,12 +331,12 @@
           </section>
           <span class="rag-visualization__enterprise-arrow" aria-hidden="true">→</span>
           <section class="rag-visualization__enterprise-column">
-            <div class="rag-visualization__lane-heading"><span>App</span><small>검색·답변·Agent</small></div>
+            <div class="rag-visualization__lane-heading rag-visualization__enterprise-heading"><span>App</span><small>검색·답변·Agent</small></div>
             <article class="rag-visualization__enterprise-node is-app"><strong>Gemini Enterprise App</strong><small>연결된 Data Store 활용</small></article>
           </section>
           <span class="rag-visualization__enterprise-arrow" aria-hidden="true">→</span>
           <section class="rag-visualization__enterprise-column">
-            <div class="rag-visualization__lane-heading"><span>User</span><small>질문·업무 요청</small></div>
+            <div class="rag-visualization__lane-heading rag-visualization__enterprise-heading"><span>User</span><small>질문·업무 요청</small></div>
             <article class="rag-visualization__enterprise-node is-user"><strong>사용자</strong><small>허용된 데이터만 활용</small></article>
           </section>
         </div>

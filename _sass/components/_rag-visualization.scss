@@ -668,7 +668,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr) auto minmax(0, 0.9fr) auto minmax(0, 0.8fr);
     gap: 0.45rem;
-    align-items: start;
+    align-items: center;
     min-height: 0;
   }
 
@@ -684,6 +684,14 @@
     border-radius: calc(v.$radius-lg - 0.15rem);
     background: var(--rag-surface);
     overflow: hidden;
+  }
+
+  &__enterprise-heading {
+    display: grid;
+    justify-content: start;
+    gap: 0.2rem;
+
+    small { text-align: left; }
   }
 
   &__enterprise-node-list {
