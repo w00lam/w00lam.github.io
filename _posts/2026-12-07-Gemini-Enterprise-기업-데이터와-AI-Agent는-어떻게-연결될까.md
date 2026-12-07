@@ -86,13 +86,7 @@ Connector를 단순한 네트워크 선으로만 보면 부족하다. 어떤 계
 
 교육 자료에서 학습한 흐름은 기업용 AI 플랫폼의 개념적 처리 단계로 다음과 같이 표현할 수 있다.
 
-```text
-Query Input
-    → Intelligent Routing
-    → Agent Selection
-    → Query Rewrite / Agent Invocation / Search
-    → Output Generation
-```
+{% include interactive/rag-visualization.html kind='enterprise-query' %}
 
 ### 4-1. Query Input
 
@@ -125,10 +119,6 @@ Intelligent Routing이 처리 경로를 결정한다면, Agent Selection은 그 
 ### 4-5. Output Generation
 
 검색 결과나 Agent의 처리 결과를 바탕으로 답변, 요약, 출처, 업무 수행 단계 등의 결과를 만든다. 검색과 Agent 호출이 모든 요청에서 같은 순서로 실행되는 것은 아니다. 한 단계가 생략될 수도 있고, 여러 단계가 반복되거나 조합될 수도 있다.
-
-다음 시각화는 이 흐름을 고정된 내부 로그가 아니라 교육용 예시로 표현한다. 단계마다 현재 처리 중인 구성 요소와 데이터 상태를 바꿔 볼 수 있다.
-
-{% include interactive/rag-visualization.html kind='enterprise-query' %}
 
 이 시각화의 단계는 Gemini Enterprise의 공개되지 않은 실제 내부 구현을 재현한 것이 아니다. 교육 자료에서 설명한 개념을 질문 처리 흐름으로 단순화한 모델이다.
 
