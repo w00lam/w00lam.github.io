@@ -6,7 +6,7 @@ tags: [Gemini Enterprise, Gemini Notebook, AI Agent, RAG, Grounding, Data Connec
 permalink: /posts/gemini-enterprise/
 ---
 
-어제는 [ReAct Agent — 도구 선택과 실행 결과로 이어지는 반복 루프](/posts/react-agent/)를 따라가며 LLM이 도구를 선택하고, 애플리케이션이 실행한 결과를 다시 판단에 사용하는 흐름을 정리했다. 그 전에는 [RAG와 PDF 챗봇 — 문서는 어떻게 검색 가능한 데이터가 될까?](/posts/rag-pdf-chatbot/)를 통해 문서가 검색 결과와 답변 근거로 연결되는 과정을 살펴봤다.
+저번에는 [ReAct Agent — 도구 선택과 실행 결과로 이어지는 반복 루프](/posts/react-agent/)를 따라가며 LLM이 도구를 선택하고, 애플리케이션이 실행한 결과를 다시 판단에 사용하는 흐름을 정리했다. 그 전에는 [RAG와 PDF 챗봇 — 문서는 어떻게 검색 가능한 데이터가 될까?](/posts/rag-pdf-chatbot/)를 통해 문서가 검색 결과와 답변 근거로 연결되는 과정을 살펴봤다.
 
 오늘은 Google Skills의 *Introduction to Gemini Enterprise* 교육을 배경으로 기업용 AI 플랫폼의 구조를 학습했다. 개인이 LLM에 질문하는 상황과 기업 내부 데이터를 활용해 업무를 지원하는 상황은 겉보기보다 다르다. 기업 데이터는 여러 시스템에 흩어져 있고, 사용자마다 볼 수 있는 데이터와 실행할 수 있는 작업도 다르기 때문이다.
 
