@@ -605,6 +605,263 @@
     render('domingo');
   };
 
+  const initEnterpriseConnector = (root) => {
+    const steps = [
+      {
+        title: '1단계 · 원본 문서',
+        active: ['source'],
+        document: '원본에 DOC-001 존재 · Data Store에는 아직 없음',
+        acl: '원본 시스템의 HR_GROUP',
+        identity: '아직 변환하지 않음',
+        description: '원본 시스템에 DOC-001이 있지만 Data Store에는 아직 문서가 없다. Custom Connector는 먼저 외부 시스템의 데이터를 읽는 단계에서 시작한다.'
+      },
+      {
+        title: '2단계 · Fetch',
+        active: ['source', 'fetch'],
+        document: '문서 내용 + 메타데이터 수집',
+        acl: 'HR_GROUP 권한 정보도 함께 수집',
+        identity: '외부 식별자를 가져오는 단계',
+        description: 'Fetch는 문서 본문만 가져오는 것이 아니라 검색에 필요한 메타데이터와 원본 접근 권한 정보도 함께 읽는다.'
+      },
+      {
+        title: '3단계 · Transform',
+        active: ['fetch', 'transform'],
+        document: 'DOC-001 · 사내 업무 가이드 · 업무 처리 절차',
+        acl: 'ACL: HR_GROUP',
+        identity: 'HR_GROUP → hr@example.com',
+        description: 'Transform은 수집한 데이터를 문서 형식과 고유 ID로 구성하고, 외부 그룹을 인식 가능한 그룹과 연결한다. 이 단계가 전체 동기화인지 증분 동기화인지를 결정하는 것은 아니다.'
+      },
+      {
+        title: '4단계 · Sync',
+        active: ['transform', 'sync'],
+        document: '변환된 DOC-001을 Data Store에 업로드',
+        acl: 'ACL: HR_GROUP을 문서에 반영',
+        identity: 'HR_GROUP → hr@example.com',
+        description: 'Sync는 변환된 문서와 ACL을 Data Store에 반영한다. 신규 추가, 기존 문서 갱신 등 구체적인 처리 범위는 선택한 동기화 모드에 따라 달라진다.'
+      },
+      {
+        title: '5단계 · 완료',
+        active: ['sync', 'store'],
+        document: 'DOC-001 · 검색 가능한 문서',
+        acl: 'ACL이 구성된 상태',
+        identity: 'HR_GROUP → hr@example.com',
+        description: '문서와 접근 권한 정보가 Data Store에 구성되었다. 사용자의 권한을 고려한 검색에 활용할 수 있지만, 실제 제품 내부 구현을 그대로 재현한 결과는 아니다.'
+      }
+    ];
+
+    let currentStep = 0;
+    const render = (index = currentStep) => {
+      const step = steps[index];
+      currentStep = index;
+      setText(root, '[data-enterprise-connector-step-title]', step.title);
+      setText(root, '[data-enterprise-connector-step-count]', `${index + 1} / ${steps.length}`);
+      setText(root, '[data-enterprise-connector-document]', step.document);
+      setText(root, '[data-enterprise-connector-acl]', step.acl);
+      setText(root, '[data-enterprise-connector-identity]', step.identity);
+      setText(root, '[data-enterprise-connector-description]', step.description);
+      root.querySelectorAll('[data-enterprise-connector-node]').forEach((node) => {
+        const active = step.active.includes(node.dataset.enterpriseConnectorNode);
+        node.dataset.state = active ? 'active' : 'idle';
+        node.setAttribute('aria-current', active ? 'step' : 'false');
+      });
+
+      const previous = root.querySelector('[data-rag-action="previous"]');
+      const reset = root.querySelector('[data-rag-action="reset"]');
+      const next = root.querySelector('[data-rag-action="next"]');
+      if (previous) previous.disabled = index === 0;
+      if (reset) reset.disabled = index === 0;
+      if (next) next.disabled = index === steps.length - 1;
+    };
+    const moveTo = (index) => render(Math.max(0, Math.min(index, steps.length - 1)));
+    root.querySelector('[data-rag-action="previous"]')?.addEventListener('click', () => moveTo(currentStep - 1));
+    root.querySelector('[data-rag-action="reset"]')?.addEventListener('click', () => moveTo(0));
+    root.querySelector('[data-rag-action="next"]')?.addEventListener('click', () => moveTo(currentStep + 1));
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') moveTo(currentStep - 1);
+      if (event.key === 'ArrowRight') moveTo(currentStep + 1);
+      if (event.key === 'Home') moveTo(0);
+      if (event.key === 'End') moveTo(steps.length - 1);
+    });
+    const lock = () => window.InteractiveLayout?.lockHeights({ root, renderStep: render, stepCount: steps.length, currentStep, slots: commonSlots });
+    render(0);
+    lock();
+    window.InteractiveLayout?.watchResize(lock);
+  };
+
+  const initEnterpriseSync = (root) => {
+    const doc = (id, title, version, state, label) => ({ id, title, version, state, label });
+    const initial = [
+      doc('DOC-001', '업무 가이드', 'v1', 'source', '원본'),
+      doc('DOC-002', '사내 정책', 'v1', 'source', '원본'),
+      doc('DOC-003', '교육 자료', 'v1', 'source', '원본')
+    ];
+    const steps = [
+      {
+        title: '1단계 · 최초 전체 동기화 전',
+        source: initial,
+        store: [],
+        mode: '대기',
+        target: '전체 문서 3개',
+        consistency: '비교 전',
+        sourceSummary: '문서 3개',
+        storeSummary: '아직 비어 있음',
+        description: '원본의 DOC-001, DOC-002, DOC-003을 최초로 Data Store에 구성할 준비를 한다.'
+      },
+      {
+        title: '2단계 · 최초 전체 동기화 완료',
+        source: initial,
+        store: initial.map((item) => ({ ...item, state: 'synced', label: '동기화됨' })),
+        mode: 'Full Sync 완료',
+        target: '문서 3개 전체',
+        consistency: '일치',
+        sourceSummary: '문서 3개',
+        storeSummary: '문서 3개',
+        description: 'Full Sync가 원본의 전체 상태를 Data Store에 반영했다. 신규·변경·삭제를 포함해 두 시스템이 같은 상태가 되었다.'
+      },
+      {
+        title: '3단계 · 원본 데이터 변경',
+        source: [
+          doc('DOC-001', '업무 가이드', 'v1', 'unchanged', '변경 없음'),
+          doc('DOC-002', '사내 정책', 'v2', 'changed', '변경'),
+          doc('DOC-004', '보안 교육', 'v1', 'new', '신규')
+        ],
+        store: [
+          doc('DOC-001', '업무 가이드', 'v1', 'unchanged', '기존 상태'),
+          doc('DOC-002', '사내 정책', 'v1', 'changed', '이전 버전'),
+          doc('DOC-003', '교육 자료', 'v1', 'deleted', '삭제·미반영')
+        ],
+        mode: '동기화 전',
+        target: 'DOC-002 변경 · DOC-004 추가 · DOC-003 삭제',
+        consistency: '불일치 예상',
+        sourceSummary: 'DOC-003 삭제, DOC-004 추가',
+        storeSummary: '이전 상태 유지',
+        description: '원본에서 DOC-002가 v2로 변경되고 DOC-004가 추가되었으며 DOC-003은 삭제되었다. Data Store는 아직 이전 상태를 유지한다.'
+      },
+      {
+        title: '4단계 · Incremental Sync',
+        source: [
+          doc('DOC-001', '업무 가이드', 'v1', 'unchanged', '변경 없음'),
+          doc('DOC-002', '사내 정책', 'v2', 'changed', '변경'),
+          doc('DOC-004', '보안 교육', 'v1', 'new', '신규')
+        ],
+        store: [
+          doc('DOC-001', '업무 가이드', 'v1', 'unchanged', '다시 처리 안 함'),
+          doc('DOC-002', '사내 정책', 'v2', 'changed', '갱신'),
+          doc('DOC-003', '교육 자료', 'v1', 'deleted', '삭제·미반영'),
+          doc('DOC-004', '보안 교육', 'v1', 'new', '추가')
+        ],
+        mode: 'Incremental Sync',
+        target: 'DOC-002 · DOC-004',
+        consistency: '불일치',
+        sourceSummary: 'DOC-002 변경 · DOC-004 신규',
+        storeSummary: 'DOC-003 남아 있음',
+        description: 'Incremental Sync는 DOC-002와 DOC-004만 처리하고 DOC-001은 다시 전송하지 않는다. 일반적인 증분 동기화만으로는 삭제된 DOC-003이 Data Store에서 제거되지 않는다.'
+      },
+      {
+        title: '5단계 · 정합성 확인',
+        source: [
+          doc('DOC-001', '업무 가이드', 'v1', 'unchanged', '변경 없음'),
+          doc('DOC-002', '사내 정책', 'v2', 'changed', '변경'),
+          doc('DOC-004', '보안 교육', 'v1', 'new', '신규')
+        ],
+        store: [
+          doc('DOC-001', '업무 가이드', 'v1', 'unchanged', '일치'),
+          doc('DOC-002', '사내 정책', 'v2', 'changed', '일치'),
+          doc('DOC-003', '교육 자료', 'v1', 'deleted', '삭제·미반영'),
+          doc('DOC-004', '보안 교육', 'v1', 'new', '일치')
+        ],
+        mode: '검증',
+        target: '삭제 처리 또는 Full Sync 필요',
+        consistency: 'DOC-003 불일치',
+        sourceSummary: '문서 3개',
+        storeSummary: '문서 4개',
+        description: '신규·변경 데이터는 반영되었지만 원본에는 없는 DOC-003이 Data Store에 남아 있다. 삭제 및 Identity 데이터의 동기화 상태를 별도로 확인해야 한다.'
+      },
+      {
+        title: '6단계 · 전체 동기화 완료',
+        source: [
+          doc('DOC-001', '업무 가이드', 'v1', 'unchanged', '변경 없음'),
+          doc('DOC-002', '사내 정책', 'v2', 'changed', '변경'),
+          doc('DOC-004', '보안 교육', 'v1', 'new', '신규')
+        ],
+        store: [
+          doc('DOC-001', '업무 가이드', 'v1', 'unchanged', '일치'),
+          doc('DOC-002', '사내 정책', 'v2', 'changed', '일치'),
+          doc('DOC-004', '보안 교육', 'v1', 'new', '일치')
+        ],
+        mode: 'Full Sync 완료',
+        target: '원본 전체 상태',
+        consistency: '일치',
+        sourceSummary: '문서 3개',
+        storeSummary: '문서 3개',
+        description: 'Full Sync가 원본 전체 상태를 기준으로 Data Store를 갱신해 DOC-003을 제거했다. 증분 동기화의 효율성과 전체 동기화의 정합성 역할을 함께 볼 수 있다.'
+      }
+    ];
+
+    const renderDocs = (selector, documents) => {
+      const container = root.querySelector(selector);
+      if (!container) return;
+      container.replaceChildren();
+      for (let index = 0; index < 4; index += 1) {
+        const item = documents[index];
+        const card = document.createElement('article');
+        card.className = 'rag-visualization__enterprise-sync-doc';
+        if (!item) {
+          card.classList.add('is-empty');
+          card.innerHTML = '<span>빈 슬롯</span><small>최대 문서 4개 기준</small>';
+          container.append(card);
+          continue;
+        }
+        card.classList.add(`is-${item.state}`);
+        const heading = document.createElement('strong');
+        heading.textContent = item.id;
+        const title = document.createElement('span');
+        title.textContent = item.title;
+        const version = document.createElement('small');
+        version.textContent = `${item.version} · ${item.label}`;
+        card.append(heading, title, version);
+        container.append(card);
+      }
+    };
+
+    let currentStep = 0;
+    const render = (index = currentStep) => {
+      const step = steps[index];
+      currentStep = index;
+      setText(root, '[data-enterprise-sync-step-title]', step.title);
+      setText(root, '[data-enterprise-sync-step-count]', `${index + 1} / ${steps.length}`);
+      setText(root, '[data-enterprise-sync-source-summary]', step.sourceSummary);
+      setText(root, '[data-enterprise-sync-store-summary]', step.storeSummary);
+      setText(root, '[data-enterprise-sync-mode]', step.mode);
+      setText(root, '[data-enterprise-sync-target]', step.target);
+      setText(root, '[data-enterprise-sync-consistency]', step.consistency);
+      setText(root, '[data-enterprise-sync-description]', step.description);
+      renderDocs('[data-enterprise-sync-source]', step.source);
+      renderDocs('[data-enterprise-sync-store]', step.store);
+
+      const previous = root.querySelector('[data-rag-action="previous"]');
+      const reset = root.querySelector('[data-rag-action="reset"]');
+      const next = root.querySelector('[data-rag-action="next"]');
+      if (previous) previous.disabled = index === 0;
+      if (reset) reset.disabled = index === 0;
+      if (next) next.disabled = index === steps.length - 1;
+    };
+    const moveTo = (index) => render(Math.max(0, Math.min(index, steps.length - 1)));
+    root.querySelector('[data-rag-action="previous"]')?.addEventListener('click', () => moveTo(currentStep - 1));
+    root.querySelector('[data-rag-action="reset"]')?.addEventListener('click', () => moveTo(0));
+    root.querySelector('[data-rag-action="next"]')?.addEventListener('click', () => moveTo(currentStep + 1));
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') moveTo(currentStep - 1);
+      if (event.key === 'ArrowRight') moveTo(currentStep + 1);
+      if (event.key === 'Home') moveTo(0);
+      if (event.key === 'End') moveTo(steps.length - 1);
+    });
+    const lock = () => window.InteractiveLayout?.lockHeights({ root, renderStep: render, stepCount: steps.length, currentStep, slots: commonSlots });
+    render(0);
+    lock();
+    window.InteractiveLayout?.watchResize(lock);
+  };
+
   roots.forEach((root) => {
     if (root.dataset.ragInitialized === 'true') return;
     root.dataset.ragInitialized = 'true';
@@ -617,5 +874,7 @@
     if (kind === 'enterprise-architecture') initEnterpriseArchitecture(root);
     if (kind === 'enterprise-query') initEnterpriseQuery(root);
     if (kind === 'enterprise-access') initEnterpriseAccess(root);
+    if (kind === 'enterprise-connector') initEnterpriseConnector(root);
+    if (kind === 'enterprise-sync') initEnterpriseSync(root);
   });
 })();

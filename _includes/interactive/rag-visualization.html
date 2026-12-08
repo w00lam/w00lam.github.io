@@ -442,6 +442,105 @@
         <li>가상 전체 접근 사용자: 네 가지 예시 데이터 모두 허용된다.</li>
         <li>검색과 답변에는 선택한 사용자가 접근할 수 있는 데이터만 사용한다.</li>
       </ol>
+
+    {% when 'enterprise-connector' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive custom connector</p>
+        <h3 id="{{ visualization_id }}-title">Custom Connector의 Fetch · Transform · Sync</h3>
+        <p>외부 문서 관리 시스템의 문서와 ACL이 Gemini Enterprise Data Store에 반영되는 개념적 흐름을 확인한다.</p>
+      </div>
+
+      <div class="rag-visualization__progress" aria-live="polite">
+        <strong data-enterprise-connector-step-title>1단계 · 원본 문서</strong>
+        <span data-enterprise-connector-step-count>1 / 5</span>
+      </div>
+
+      <div class="rag-visualization__stage rag-visualization__enterprise-connector-stage" aria-live="polite">
+        <div class="rag-visualization__enterprise-connector-flow" aria-label="Custom Connector 처리 단계">
+          <article class="rag-visualization__enterprise-connector-node" data-enterprise-connector-node="source"><span>원본 시스템</span><strong>외부 문서 관리 시스템</strong><small>DOC-001 · 사내 업무 가이드</small></article>
+          <span aria-hidden="true">→</span>
+          <article class="rag-visualization__enterprise-connector-node" data-enterprise-connector-node="fetch"><span>1</span><strong>Fetch</strong><small>문서·메타데이터·권한 수집</small></article>
+          <span aria-hidden="true">→</span>
+          <article class="rag-visualization__enterprise-connector-node" data-enterprise-connector-node="transform"><span>2</span><strong>Transform</strong><small>문서 형식·ID·ACL 변환</small></article>
+          <span aria-hidden="true">→</span>
+          <article class="rag-visualization__enterprise-connector-node" data-enterprise-connector-node="sync"><span>3</span><strong>Sync</strong><small>Data Store에 반영</small></article>
+          <span aria-hidden="true">→</span>
+          <article class="rag-visualization__enterprise-connector-node" data-enterprise-connector-node="store"><span>대상</span><strong>Gemini Enterprise Data Store</strong><small>검색 가능한 문서·ACL</small></article>
+        </div>
+
+        <div class="rag-visualization__enterprise-connector-record">
+          <div><span>문서</span><strong data-enterprise-connector-document>아직 Data Store에 없음</strong></div>
+          <div><span>접근 그룹</span><strong data-enterprise-connector-acl>원본 시스템의 HR_GROUP</strong></div>
+          <div><span>Identity Mapping</span><strong data-enterprise-connector-identity>HR_GROUP → hr@example.com</strong></div>
+        </div>
+      </div>
+
+      <p class="rag-visualization__description" data-enterprise-connector-description>원본 시스템에 DOC-001이 있지만 Data Store에는 아직 문서가 없다. Custom Connector는 먼저 외부 시스템의 데이터를 읽는 단계에서 시작한다.</p>
+      <p class="rag-visualization__note">실제 제품 내부 구현을 그대로 재현한 것이 아니라, Fetch·Transform·Sync와 Identity Mapping의 관계를 이해하기 위한 단순화된 예시다.</p>
+      <div class="rag-visualization__controls" aria-label="Custom Connector 처리 단계 제어">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="previous" disabled>이전</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="reset" disabled>초기화</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="next">다음</button>
+      </div>
+      <ol class="rag-visualization__fallback" data-rag-fallback hidden>
+        <li>원본 시스템에 문서 DOC-001과 HR_GROUP 권한 정보가 있다.</li>
+        <li>Fetch가 문서 내용, 메타데이터, 접근 권한 정보를 가져온다.</li>
+        <li>Transform이 문서 ID, 데이터 형식, ACL을 구성하고 HR_GROUP을 hr@example.com과 연결한다.</li>
+        <li>Sync가 변환된 문서와 권한 정보를 Data Store에 반영한다.</li>
+        <li>문서와 ACL이 구성되어 권한을 고려한 검색에 사용될 수 있다.</li>
+      </ol>
+      <noscript><p class="rag-visualization__noscript">원본 문서 → Fetch(문서·메타데이터·권한 수집) → Transform(문서 형식·ID·ACL·Identity Mapping 구성) → Sync(Data Store 반영)의 순서로 처리된다.</p></noscript>
+
+    {% when 'enterprise-sync' %}
+      <div class="rag-visualization__header">
+        <p class="rag-visualization__eyebrow">Interactive sync comparison</p>
+        <h3 id="{{ visualization_id }}-title">Full Sync와 Incremental Sync의 처리 범위</h3>
+        <p>최초 전체 동기화, 원본 변경, 증분 동기화, 정합성 확인, 다시 전체 동기화하는 흐름을 비교한다.</p>
+      </div>
+
+      <div class="rag-visualization__progress" aria-live="polite">
+        <strong data-enterprise-sync-step-title>1단계 · 최초 전체 동기화 전</strong>
+        <span data-enterprise-sync-step-count>1 / 6</span>
+      </div>
+
+      <div class="rag-visualization__stage rag-visualization__enterprise-sync-stage" aria-live="polite">
+        <div class="rag-visualization__enterprise-sync-columns">
+          <section class="rag-visualization__enterprise-sync-column">
+            <div class="rag-visualization__lane-heading"><span>원본 시스템</span><small data-enterprise-sync-source-summary>문서 3개</small></div>
+            <div class="rag-visualization__enterprise-sync-docs" data-enterprise-sync-source></div>
+          </section>
+          <div class="rag-visualization__enterprise-sync-arrow" aria-hidden="true">→</div>
+          <section class="rag-visualization__enterprise-sync-column">
+            <div class="rag-visualization__lane-heading"><span>Gemini Enterprise Data Store</span><small data-enterprise-sync-store-summary>아직 비어 있음</small></div>
+            <div class="rag-visualization__enterprise-sync-docs" data-enterprise-sync-store></div>
+          </section>
+        </div>
+        <div class="rag-visualization__enterprise-sync-status">
+          <div><span>이번 단계의 동기화</span><strong data-enterprise-sync-mode>대기</strong></div>
+          <div><span>동기화 대상</span><strong data-enterprise-sync-target>아직 실행하지 않음</strong></div>
+          <div><span>정합성</span><strong data-enterprise-sync-consistency>비교 전</strong></div>
+        </div>
+      </div>
+
+      <p class="rag-visualization__description" data-enterprise-sync-description>원본의 DOC-001, DOC-002, DOC-003을 최초로 Data Store에 구성할 준비를 한다.</p>
+      <p class="rag-visualization__note">문서 카드의 상태 텍스트를 함께 표시한다. 일반적인 Incremental Sync는 신규·변경 entity를 반영하지만 entity 삭제와 Identity 데이터는 별도 동기화 또는 전체 동기화 검토가 필요하다.</p>
+      <div class="rag-visualization__sync-legend" aria-label="문서 상태 범례">
+        <span class="is-unchanged">변경 없음</span><span class="is-new">신규</span><span class="is-changed">변경</span><span class="is-deleted">삭제·미반영</span>
+      </div>
+      <div class="rag-visualization__controls" aria-label="동기화 비교 단계 제어">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="previous" disabled>이전</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="reset" disabled>초기화</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-rag-action="next">다음</button>
+      </div>
+      <ol class="rag-visualization__fallback" data-rag-fallback hidden>
+        <li>최초 Full Sync로 DOC-001부터 DOC-003까지 Data Store를 구성한다.</li>
+        <li>원본에서 DOC-002는 v2로 변경되고 DOC-004가 추가되며 DOC-003은 삭제된다.</li>
+        <li>Incremental Sync는 DOC-002와 DOC-004를 반영하고 DOC-001은 다시 처리하지 않는다.</li>
+        <li>DOC-003은 일반적인 Incremental Sync만으로 삭제되지 않아 원본과 Data Store가 불일치한다.</li>
+        <li>정합성을 확인하고 삭제 처리 필요성을 확인한다.</li>
+        <li>Full Sync가 원본 전체 상태를 반영해 DOC-003을 제거하고 두 상태를 일치시킨다.</li>
+      </ol>
+      <noscript><p class="rag-visualization__noscript">최초 Full Sync로 전체 상태를 만들고, 이후 Incremental Sync로 신규·변경 문서를 반영한다. 삭제된 DOC-003은 증분 동기화 뒤에도 남을 수 있으므로 별도 삭제 처리나 Full Sync로 정합성을 보완한다.</p></noscript>
   {% endcase %}
 </figure>
 
