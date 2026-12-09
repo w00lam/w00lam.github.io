@@ -1,0 +1,186 @@
+@use '../abstracts/variables' as v;
+
+.interactive-security {
+  --security-bg: var(--card-bg);
+  --security-surface: var(--main-bg);
+  --security-border: var(--main-border-color);
+  --security-muted: var(--text-muted-color);
+  --security-accent: var(--link-color);
+  --security-positive: #147d63;
+  --security-negative: #b42318;
+  --security-warning: #8a5a00;
+
+  margin: 2rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--security-border);
+  border-radius: v.$radius-lg;
+  background: var(--security-bg);
+  box-shadow: var(--card-shadow);
+  color: var(--text-color);
+
+  &:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--security-accent) 40%, transparent);
+    outline-offset: 3px;
+  }
+
+  &__header {
+    margin-bottom: 1.25rem;
+
+    h3 {
+      margin-bottom: 0.45rem;
+      color: var(--heading-color);
+      font-size: 1.35rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+      color: var(--security-muted);
+    }
+  }
+
+  &__eyebrow {
+    margin-bottom: 0.35rem;
+    color: var(--security-accent) !important;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+    padding: 0.9rem;
+    border: 1px solid var(--security-border);
+    border-radius: calc(v.$radius-lg - 0.15rem);
+    background: var(--security-surface);
+
+    fieldset {
+      display: grid;
+      gap: 0.35rem;
+      min-width: 10rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    legend {
+      margin-bottom: 0.15rem;
+      color: var(--heading-color);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    label {
+      color: var(--security-muted);
+      font-size: 0.85rem;
+    }
+
+    input {
+      accent-color: var(--security-accent);
+    }
+  }
+
+  &__layer-stage,
+  &__agent-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.55rem;
+    min-height: 10rem;
+    padding: 1rem;
+    border: 1px dashed var(--security-border);
+    border-radius: calc(v.$radius-lg - 0.1rem);
+    background: var(--security-surface);
+  }
+
+  &__layer-node,
+  &__agent-node {
+    display: grid;
+    align-content: center;
+    gap: 0.35rem;
+    min-width: 0;
+    min-height: 7rem;
+    padding: 0.75rem;
+    border: 1px solid var(--security-border);
+    border-radius: calc(v.$radius-lg - 0.15rem);
+    background: var(--security-bg);
+    text-align: center;
+
+    span,
+    small {
+      color: var(--security-muted);
+      font-size: 0.72rem;
+    }
+
+    strong {
+      color: var(--heading-color);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__layer-arrow,
+  &__agent-arrow {
+    align-self: center;
+    color: var(--security-accent);
+    font-size: 1.25rem;
+  }
+
+  &__result {
+    display: flex;
+    align-items: center;
+    min-height: 3.6rem;
+    margin: 1rem 0 0;
+    padding: 0.85rem 1rem;
+    border-radius: calc(v.$radius-lg - 0.15rem);
+    background: color-mix(in srgb, var(--security-accent) 8%, var(--security-surface));
+    color: var(--text-color);
+    line-height: 1.55;
+  }
+
+  &__note,
+  &__fallback {
+    margin: 0.75rem 0 0;
+    color: var(--security-muted);
+    font-size: 0.82rem;
+  }
+
+  &__fallback {
+    padding-left: 1.25rem;
+  }
+
+  @media (max-width: 767.98px) {
+    padding: 1rem;
+
+    &__layer-stage,
+    &__agent-stage {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    &__layer-arrow,
+    &__agent-arrow {
+      transform: rotate(90deg);
+      justify-self: center;
+    }
+
+    &__layer-node,
+    &__agent-node {
+      min-height: 5rem;
+    }
+
+    &__controls fieldset {
+      min-width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__layer-arrow,
+    &__agent-arrow {
+      transition: none;
+    }
+  }
+}

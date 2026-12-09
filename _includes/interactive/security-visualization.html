@@ -1,0 +1,84 @@
+{% assign visualization_id = 'security-' | append: include.kind %}
+
+<figure
+  id="{{ visualization_id }}"
+  class="interactive-security interactive-security--{{ include.kind }}"
+  data-security-visualization
+  data-security-kind="{{ include.kind }}"
+  tabindex="0"
+  role="group"
+  aria-labelledby="{{ visualization_id }}-title"
+>
+  {% if include.kind == 'layers' %}
+    <div class="interactive-security__header">
+      <p class="interactive-security__eyebrow">Interactive security boundary</p>
+      <h3 id="{{ visualization_id }}-title">IAM 권한과 접근 환경을 함께 확인하기</h3>
+      <p>같은 사용자라도 IAM 권한과 접근 환경 조건이 모두 충족되어야 보호된 서비스에 접근할 수 있다는 관계를 확인한다.</p>
+    </div>
+
+    <div class="interactive-security__controls" aria-label="보안 조건 선택">
+      <fieldset>
+        <legend>IAM 권한</legend>
+        <label><input type="radio" name="{{ visualization_id }}-iam" value="allow" checked> 허용</label>
+        <label><input type="radio" name="{{ visualization_id }}-iam" value="deny"> 제한</label>
+      </fieldset>
+      <fieldset>
+        <legend>접근 환경</legend>
+        <label><input type="radio" name="{{ visualization_id }}-context" value="allow" checked> 허용된 환경</label>
+        <label><input type="radio" name="{{ visualization_id }}-context" value="deny"> 제한된 환경</label>
+      </fieldset>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-security-action="request">접근 요청</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-security-action="reset">초기화</button>
+    </div>
+
+    <div class="interactive-security__layer-stage" aria-live="polite">
+      <div class="interactive-security__layer-node" data-security-node="user"><span>요청 주체</span><strong>사용자</strong><small data-security-state="user">요청 대기</small></div>
+      <div class="interactive-security__layer-arrow" aria-hidden="true">→</div>
+      <div class="interactive-security__layer-node" data-security-node="iam"><span>1차 정책</span><strong>IAM</strong><small data-security-state="iam">권한 확인 전</small></div>
+      <div class="interactive-security__layer-arrow" aria-hidden="true">→</div>
+      <div class="interactive-security__layer-node" data-security-node="context"><span>추가 조건</span><strong>Service Perimeter</strong><small data-security-state="context">환경 확인 전</small></div>
+      <div class="interactive-security__layer-arrow" aria-hidden="true">→</div>
+      <div class="interactive-security__layer-node" data-security-node="service"><span>보호 대상</span><strong>Gemini Enterprise</strong><small data-security-state="service">요청 대기</small></div>
+    </div>
+
+    <p class="interactive-security__result" data-security-result>조건을 선택한 뒤 접근 요청을 눌러 결과를 확인한다.</p>
+    <p class="interactive-security__note">교육용 예시다. 실제 서비스의 고정된 검사 순서나 VPC Service Controls의 모든 조건을 재현하지 않는다.</p>
+  {% else %}
+    <div class="interactive-security__header">
+      <p class="interactive-security__eyebrow">Interactive agent authorization</p>
+      <h3 id="{{ visualization_id }}-title">권한 위임과 Action 실행 승인 나누기</h3>
+      <p>OAuth Scope가 허용하는 작업의 범위와 사용자가 특정 작업을 승인하는 시점을 분리해서 확인한다.</p>
+    </div>
+
+    <div class="interactive-security__controls" aria-label="Agent 작업 승인 선택">
+      <fieldset>
+        <legend>OAuth Scope</legend>
+        <label><input type="radio" name="{{ visualization_id }}-scope" value="read" checked> 읽기 전용</label>
+        <label><input type="radio" name="{{ visualization_id }}-scope" value="send"> 발송 가능</label>
+      </fieldset>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-security-action="draft">이메일 초안 생성</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-security-action="approve" disabled>발송 승인</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-security-action="reject" disabled>발송 거부</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-security-action="reset">초기화</button>
+    </div>
+
+    <div class="interactive-security__agent-stage" aria-live="polite">
+      <div class="interactive-security__agent-node" data-security-node="user"><span>위임 주체</span><strong>사용자</strong><small data-security-state="user">Scope 선택</small></div>
+      <div class="interactive-security__agent-arrow" aria-hidden="true">→</div>
+      <div class="interactive-security__agent-node" data-security-node="agent"><span>실행 주체</span><strong>AI Agent</strong><small data-security-state="agent">대기</small></div>
+      <div class="interactive-security__agent-arrow" aria-hidden="true">→</div>
+      <div class="interactive-security__agent-node" data-security-node="draft"><span>검토 대상</span><strong>이메일 초안</strong><small data-security-state="draft">생성 전</small></div>
+      <div class="interactive-security__agent-arrow" aria-hidden="true">→</div>
+      <div class="interactive-security__agent-node" data-security-node="service"><span>외부 서비스</span><strong>메일 발송</strong><small data-security-state="service">실행 전</small></div>
+    </div>
+
+    <p class="interactive-security__result" data-security-result>읽기 전용 또는 발송 가능 Scope를 선택한 뒤 초안을 생성한다.</p>
+    <p class="interactive-security__note">실제 이메일과 외부 API를 호출하지 않는다. 발송 권한이 있어도 사용자 승인을 별도로 요구하는 정책을 가정한다.</p>
+  {% endif %}
+
+  <noscript>
+    <p class="interactive-security__fallback">JavaScript가 꺼져 있어 조작할 수 없다. IAM·접근 환경·Scope·사용자 승인의 관계는 본문 설명을 참고한다.</p>
+  </noscript>
+</figure>
+
+<script defer src="{{ '/assets/js/security-visualization.js' | relative_url }}"></script>
