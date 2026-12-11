@@ -43,7 +43,121 @@
 
     <p class="interactive-security__result" data-security-result>조건을 선택한 뒤 접근 요청을 눌러 결과를 확인한다.</p>
     <p class="interactive-security__note">교육용 예시다. 실제 서비스의 고정된 검사 순서나 VPC Service Controls의 모든 조건을 재현하지 않는다.</p>
-  {% else %}
+  {% elsif include.kind == 'model-armor' %}
+    <div class="interactive-security__header">
+      <p class="interactive-security__eyebrow">Interactive content inspection</p>
+      <h3 id="{{ visualization_id }}-title">입력 검사와 출력 검사를 분리하기</h3>
+      <p>시나리오와 집행 정책을 선택해 탐지 로그, 요청·응답의 진행, 차단 여부를 단계별로 확인한다.</p>
+    </div>
+
+    <div class="interactive-security__controls" aria-label="Model Armor 시나리오와 정책 선택">
+      <fieldset>
+        <legend>시나리오</legend>
+        <label><input type="radio" name="{{ visualization_id }}-scenario" value="normal" checked> 정상 요청</label>
+        <label><input type="radio" name="{{ visualization_id }}-scenario" value="injection"> 지침 우회 요청</label>
+        <label><input type="radio" name="{{ visualization_id }}-scenario" value="sensitive-output"> 민감정보 응답</label>
+        <label><input type="radio" name="{{ visualization_id }}-scenario" value="failure"> 검사 서비스 장애</label>
+      </fieldset>
+      <fieldset>
+        <legend>검사 집행</legend>
+        <label><input type="radio" name="{{ visualization_id }}-enforcement" value="inspect" checked> Inspect Only</label>
+        <label><input type="radio" name="{{ visualization_id }}-enforcement" value="block"> Inspect and Block</label>
+      </fieldset>
+      <fieldset data-security-failure-control>
+        <legend>장애 처리</legend>
+        <label><input type="radio" name="{{ visualization_id }}-failure" value="open" checked> Fail-Open</label>
+        <label><input type="radio" name="{{ visualization_id }}-failure" value="closed"> Fail-Closed</label>
+      </fieldset>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-security-action="previous" disabled>이전</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-security-action="reset">초기화</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-security-action="next">다음</button>
+    </div>
+
+    <div class="interactive-security__armor-progress" aria-live="polite">
+      <strong data-security-step-title>사용자 요청</strong>
+      <span data-security-step-count>1 / 5</span>
+    </div>
+
+    <div class="interactive-security__armor-stage" aria-live="polite">
+      <div class="interactive-security__armor-route">
+        <div class="interactive-security__armor-node" data-security-node="user"><span>요청 주체</span><strong>User</strong><small data-security-state="user">대기</small></div>
+        <div class="interactive-security__armor-arrow" aria-hidden="true">→</div>
+        <div class="interactive-security__armor-node" data-security-node="input"><span>입력 정책</span><strong>Input Policy</strong><small data-security-state="input">대기</small></div>
+        <div class="interactive-security__armor-arrow" aria-hidden="true">→</div>
+        <div class="interactive-security__armor-node" data-security-node="assistant"><span>처리 주체</span><strong>AI Assistant</strong><small data-security-state="assistant">대기</small></div>
+        <div class="interactive-security__armor-arrow" aria-hidden="true">→</div>
+        <div class="interactive-security__armor-node" data-security-node="output"><span>출력 정책</span><strong>Output Policy</strong><small data-security-state="output">대기</small></div>
+        <div class="interactive-security__armor-arrow" aria-hidden="true">→</div>
+        <div class="interactive-security__armor-node" data-security-node="response"><span>전달 대상</span><strong>Response</strong><small data-security-state="response">대기</small></div>
+      </div>
+      <div class="interactive-security__armor-log">
+        <div class="interactive-security__armor-node" data-security-node="log"><span>관찰 기록</span><strong>Detection Log</strong><small data-security-state="log">기록 전</small></div>
+      </div>
+    </div>
+
+    <p class="interactive-security__result" data-security-result>시나리오와 정책을 선택한 뒤 다음 단계로 이동한다.</p>
+    <p class="interactive-security__description" data-security-description>사용자 요청이 입력 정책으로 전달되기 전 상태다.</p>
+    <p class="interactive-security__note">입력·출력 검사를 설명하기 위한 개념도다. 실제 Gemini Enterprise 내부의 모든 처리 단계나 고정된 순서를 재현하지 않는다.</p>
+
+    <noscript>
+      <ol class="interactive-security__fallback">
+        <li>사용자 요청은 입력 정책에서 검사한다.</li>
+        <li>정상 요청은 AI Assistant 처리와 출력 정책 검사를 거쳐 응답으로 전달된다.</li>
+        <li>위반 요청은 Inspect Only에서 기록만 남기고, Inspect and Block에서 차단한다.</li>
+        <li>검사 서비스 장애 시 Fail-Open은 계속 허용하고 Fail-Closed는 차단한다.</li>
+      </ol>
+    </noscript>
+  {% elsif include.kind == 'observability' %}
+    <div class="interactive-security__header">
+      <p class="interactive-security__eyebrow">Interactive observability boundary</p>
+      <h3 id="{{ visualization_id }}-title">관측 가능성과 로그 노출 범위를 함께 확인하기</h3>
+      <p>OpenTelemetry 계측, 전체 프롬프트·응답 로깅, 로그 조회 권한을 분리해 설정한다.</p>
+    </div>
+
+    <div class="interactive-security__controls" aria-label="Observability 설정 선택">
+      <fieldset>
+        <legend>계측</legend>
+        <label><input type="checkbox" data-security-toggle="instrumentation"> OpenTelemetry traces·logs 활성화</label>
+      </fieldset>
+      <fieldset>
+        <legend>콘텐츠 로깅</legend>
+        <label><input type="checkbox" data-security-toggle="content-logging" disabled> 전체 prompt·response 로깅</label>
+      </fieldset>
+      <fieldset>
+        <legend>로그 조회 권한</legend>
+        <label><input type="radio" name="{{ visualization_id }}-log-access" value="allow" checked> 허용</label>
+        <label><input type="radio" name="{{ visualization_id }}-log-access" value="deny"> 제한</label>
+      </fieldset>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-security-action="reset">초기화</button>
+    </div>
+
+    <div class="interactive-security__observability-stage" aria-live="polite">
+      <div class="interactive-security__observability-node" data-security-node="user"><span>요청 주체</span><strong>User</strong><small data-security-state="user">요청 대기</small></div>
+      <div class="interactive-security__observability-arrow" aria-hidden="true">→</div>
+      <div class="interactive-security__observability-node" data-security-node="assistant"><span>처리 주체</span><strong>AI Assistant</strong><small data-security-state="assistant">처리 전</small></div>
+      <div class="interactive-security__observability-arrow" aria-hidden="true">→</div>
+      <div class="interactive-security__observability-node" data-security-node="data"><span>연결 데이터</span><strong>Data Source</strong><small data-security-state="data">접근 전</small></div>
+      <div class="interactive-security__observability-arrow" aria-hidden="true">→</div>
+      <div class="interactive-security__observability-node" data-security-node="logging"><span>운영 기록</span><strong>Cloud Logging</strong><small data-security-state="logging">기록 전</small></div>
+      <div class="interactive-security__observability-arrow" aria-hidden="true">→</div>
+      <div class="interactive-security__observability-node" data-security-node="viewer"><span>조회 주체</span><strong>Log Viewer</strong><small data-security-state="viewer">권한 확인 전</small></div>
+    </div>
+
+    <div class="interactive-security__observability-detail" data-security-observability-detail>
+      <strong>현재 상태</strong>
+      <p data-security-observability-message>OpenTelemetry 계측이 꺼져 있어 이 설정을 통한 추적 정보가 수집되지 않는다.</p>
+      <dl>
+        <div><dt>요청 식별 정보</dt><dd data-security-observability-request>수집 전</dd></div>
+        <div><dt>콘텐츠 예시</dt><dd data-security-observability-content>표시하지 않음</dd></div>
+        <div><dt>민감정보 위험</dt><dd data-security-observability-risk>없음</dd></div>
+      </dl>
+    </div>
+    <p class="interactive-security__note">예시 데이터는 실제 개인정보가 아닌 마스킹된 값이다. 로그 조회 권한을 제한해도 이미 저장된 콘텐츠가 삭제되는 것은 아니다.</p>
+
+    <noscript>
+      <p class="interactive-security__fallback">OpenTelemetry 계측을 켜면 추적 정보가 보이고, 전체 프롬프트·응답 로깅을 켜면 민감정보가 로그에 기록될 수 있다. 두 설정은 본문 설명을 참고한다.</p>
+    </noscript>
+  {% elsif include.kind == 'delegated-action' %}
     <div class="interactive-security__header">
       <p class="interactive-security__eyebrow">Interactive agent authorization</p>
       <h3 id="{{ visualization_id }}-title">권한 위임과 Action 실행 승인 나누기</h3>
