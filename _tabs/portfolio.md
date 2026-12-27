@@ -11,33 +11,21 @@ toc: false
   <section class="portfolio-hero" id="portfolio-overview" aria-labelledby="portfolio-hero-title">
     <div class="portfolio-hero-copy">
       <p class="portfolio-eyebrow">JAVA / SPRING BACKEND DEVELOPER</p>
-      <p class="portfolio-profile-name">이우람</p>
-      <h2 id="portfolio-hero-title">동시성과 트랜잭션을 설계하고 검증 가능한 백엔드를 만듭니다.</h2>
+      <h2 class="portfolio-profile-name" id="portfolio-hero-title">이우람</h2>
+      <p class="portfolio-hero-tagline">데이터 정합성과 서비스 안정성을 고민하는 개발자</p>
       <p class="portfolio-hero-lead">
-        Java와 Spring으로 서비스의 백엔드를 개발합니다. 재요청과 외부 장애에서도 데이터 정합성을 지키도록 설계하고, 통합 테스트와 부하 검증으로 결과를 확인합니다.
+        Java와 Spring을 기반으로 백엔드를 개발하고, 문제를 재현하며 설계와 구현 결과를 검증합니다.
       </p>
+      <ul class="portfolio-hero-skills" aria-label="핵심 역량">
+        <li>동시성 제어</li>
+        <li>트랜잭션 설계</li>
+        <li>테스트 및 검증</li>
+      </ul>
       <div class="portfolio-project-links" aria-label="주요 링크">
         <a class="portfolio-button portfolio-button--light" href="#portfolio-projects-title">프로젝트 보기</a>
-        <a class="portfolio-text-link" href="https://github.com/w00lam" target="_blank" rel="noopener">GitHub</a>
+        <a class="portfolio-button portfolio-button--outline" href="https://github.com/w00lam" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
       </div>
     </div>
-    <aside class="portfolio-hero-focus" aria-label="설계 포인트">
-      <p class="portfolio-hero-focus-title">설계 포인트</p>
-      <div class="portfolio-hero-focus-list">
-        <div class="portfolio-hero-focus-item">
-          <strong>동시성</strong>
-          <span>경쟁 상태를 제어하는 흐름</span>
-        </div>
-        <div class="portfolio-hero-focus-item">
-          <strong>정합성</strong>
-          <span>트랜잭션과 외부 연동의 경계</span>
-        </div>
-        <div class="portfolio-hero-focus-item">
-          <strong>검증</strong>
-          <span>테스트와 부하로 동작 확인</span>
-        </div>
-      </div>
-    </aside>
   </section>
 
   <nav class="portfolio-nav" aria-label="포트폴리오 섹션">
