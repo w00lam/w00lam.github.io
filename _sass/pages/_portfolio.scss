@@ -9,6 +9,8 @@
   --portfolio-green-soft: #eaf7ed;
   --portfolio-purple: #817edb;
   --portfolio-purple-soft: #f0efff;
+  --portfolio-blue: #337eaa;
+  --portfolio-blue-soft: #e8f4fc;
   --portfolio-surface: #f7f8f6;
 
   color: var(--text-color);
@@ -64,6 +66,13 @@
     line-height: 1.18;
     letter-spacing: -0.045em;
   }
+}
+
+.portfolio-profile-name {
+  margin: 0.45rem 0 0;
+  color: #f5f7f2;
+  font-size: 1.3rem;
+  font-weight: 750;
 }
 
 .portfolio-hero-lead {
@@ -596,6 +605,10 @@
   @include bp.md {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  @include bp.xl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .portfolio-project-card {
@@ -639,12 +652,7 @@
   }
 }
 
-.portfolio-project-card--matisson {
-  order: 2;
-}
-
 .portfolio-project-card--ticketing {
-  order: 1;
 
   .portfolio-card-kicker,
   .portfolio-card-link {
@@ -659,6 +667,28 @@
     &::after {
       border-color: rgb(176 171 255 / 34%);
     }
+  }
+}
+
+.portfolio-project-card--commerce {
+  .portfolio-card-kicker,
+  .portfolio-card-link {
+    color: var(--portfolio-blue);
+  }
+
+  .portfolio-project-card-media {
+    background:
+      radial-gradient(circle at 82% 18%, rgb(125 192 236 / 35%) 0, transparent 33%),
+      linear-gradient(135deg, #14263b 0%, #234762 100%);
+
+    &::after {
+      border-color: rgb(125 192 236 / 34%);
+    }
+  }
+
+  .portfolio-project-symbol,
+  .portfolio-project-card-rail i {
+    color: #91cff4;
   }
 }
 
@@ -788,6 +818,11 @@
     --project-tint: var(--portfolio-purple-soft);
   }
 
+  &.portfolio-project--commerce {
+    --project-accent: var(--portfolio-blue);
+    --project-tint: var(--portfolio-blue-soft);
+  }
+
   .portfolio-eyebrow,
   .portfolio-card-kicker,
   .portfolio-text-link {
@@ -798,14 +833,6 @@
 .portfolio-project-sections {
   display: flex;
   flex-direction: column;
-}
-
-.portfolio-project--matisson {
-  order: 2;
-}
-
-.portfolio-project--ticketing {
-  order: 1;
 }
 
 .portfolio-project-heading {
@@ -1479,6 +1506,8 @@
     --portfolio-line: rgb(220 228 240 / 16%);
     --portfolio-green-soft: #1b3423;
     --portfolio-purple-soft: #282744;
+    --portfolio-blue: #91cff4;
+    --portfolio-blue-soft: #20374b;
     --portfolio-surface: #1b1f24;
   }
 }
@@ -1491,6 +1520,8 @@
       --portfolio-line: rgb(220 228 240 / 16%);
       --portfolio-green-soft: #1b3423;
       --portfolio-purple-soft: #282744;
+      --portfolio-blue: #91cff4;
+      --portfolio-blue-soft: #20374b;
       --portfolio-surface: #1b1f24;
     }
   }
@@ -1500,4 +1531,40 @@
   .portfolio-project-card {
     transition: none;
   }
+}
+
+.portfolio-summary-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+
+  li {
+    margin-bottom: 0.6rem;
+    color: var(--portfolio-muted);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  strong {
+    color: var(--portfolio-ink);
+  }
+}
+
+.portfolio-commerce-cases {
+  display: grid;
+  gap: 0.8rem;
+
+  article {
+    padding: 1.1rem;
+    border: 1px solid var(--portfolio-line);
+    border-radius: v.$radius-sm;
+    background: var(--card-bg);
+  }
+
+  h3 {
+    margin: 0.4rem 0;
+  }
+}
+
+.portfolio-ai-overview {
+  margin-bottom: 1.5rem;
 }

@@ -11,9 +11,10 @@ toc: false
   <section class="portfolio-hero" id="portfolio-overview" aria-labelledby="portfolio-hero-title">
     <div class="portfolio-hero-copy">
       <p class="portfolio-eyebrow">JAVA / SPRING BACKEND DEVELOPER</p>
+      <p class="portfolio-profile-name">이우람</p>
       <h2 id="portfolio-hero-title">동시성과 트랜잭션을 설계하고 검증 가능한 백엔드를 만듭니다.</h2>
       <p class="portfolio-hero-lead">
-        재요청과 외부 장애에도 상태 정합성을 지키도록 설계하고 테스트와 부하 검증으로 확인합니다.
+        Java와 Spring으로 서비스의 백엔드를 개발합니다. 재요청과 외부 장애에서도 데이터 정합성을 지키도록 설계하고, 통합 테스트와 부하 검증으로 결과를 확인합니다.
       </p>
       <div class="portfolio-project-links" aria-label="주요 링크">
         <a class="portfolio-button portfolio-button--light" href="#portfolio-projects-title">프로젝트 보기</a>
@@ -52,7 +53,7 @@ toc: false
     <div class="portfolio-section-heading">
       <div>
         <p class="portfolio-eyebrow">SELECTED PROJECTS</p>
-        <h2 id="portfolio-projects-title">문제를 풀고 검증한 두 가지 기록</h2>
+        <h2 id="portfolio-projects-title">문제를 풀고 검증한 프로젝트</h2>
       </div>
     </div>
 
@@ -60,7 +61,7 @@ toc: false
       <article class="portfolio-project-card portfolio-project-card--matisson">
         <div class="portfolio-project-card-media" aria-hidden="true">
           <div class="portfolio-project-card-brand">
-            <span class="portfolio-project-symbol">02</span>
+            <span class="portfolio-project-symbol">01</span>
             <span class="portfolio-project-type">AI PLACE DISCOVERY</span>
           </div>
           <div class="portfolio-project-card-rail">
@@ -69,8 +70,7 @@ toc: false
         </div>
         <div class="portfolio-project-card-body">
           <div class="portfolio-project-card-meta">
-            <span class="portfolio-card-kicker">TEAM PROJECT / 2026.07 - 현재</span>
-            <span class="portfolio-project-status"><i class="fas fa-circle" aria-hidden="true"></i> 진행 중</span>
+            <span class="portfolio-card-kicker">TEAM PROJECT / 2026.07 - 2026.11</span>
           </div>
           <h3>맛잇온</h3>
           <p>AI 맛집 자동 등록 과정에서 발생하는 중복과 부분 저장을 경계 설계로 방지한 서비스입니다.</p>
@@ -78,10 +78,28 @@ toc: false
         </div>
       </article>
 
+      <article class="portfolio-project-card portfolio-project-card--commerce">
+        <div class="portfolio-project-card-media" aria-hidden="true">
+          <div class="portfolio-project-card-brand">
+            <span class="portfolio-project-symbol">02</span>
+            <span class="portfolio-project-type">COMMERCE BACKEND</span>
+          </div>
+          <div class="portfolio-project-card-rail">
+            <span>검색</span><i class="fas fa-arrow-right"></i><span>캐시</span><i class="fas fa-arrow-right"></i><span>인증</span>
+          </div>
+        </div>
+        <div class="portfolio-project-card-body">
+          <span class="portfolio-card-kicker">TEAM PROJECT / 2026.06 - 2026.07</span>
+          <h3>11th-street</h3>
+          <p>상품 검색 실행 계획 개선, 캐시 공유·무효화, JWT 검증 책임 통합을 다룬 커머스 프로젝트입니다.</p>
+          <a class="portfolio-card-link" href="#11th-street">핵심 사례 보기 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      </article>
+
       <article class="portfolio-project-card portfolio-project-card--ticketing">
         <div class="portfolio-project-card-media" aria-hidden="true">
           <div class="portfolio-project-card-brand">
-            <span class="portfolio-project-symbol">01</span>
+            <span class="portfolio-project-symbol">03</span>
             <span class="portfolio-project-type">CONCURRENT BOOKING</span>
           </div>
           <div class="portfolio-project-card-rail">
@@ -148,7 +166,7 @@ toc: false
         <h3>Application</h3>
         <p>요청 흐름과 도메인 로직을 구현합니다.</p>
         <div class="portfolio-stack-items">
-          <span>Spring Boot</span><span>Next.js</span><span>Nginx</span>
+          <span>Java</span><span>Spring Boot</span><span>Next.js</span>
         </div>
       </article>
       <article class="portfolio-stack-card">
@@ -164,7 +182,7 @@ toc: false
         <h3>Infrastructure</h3>
         <p>실행 환경과 배포 구조를 구성합니다.</p>
         <div class="portfolio-stack-items">
-          <span>Docker</span><span>Terraform</span><span>AWS</span>
+          <span>Docker</span><span>Terraform</span><span>AWS</span><span>Nginx</span>
         </div>
       </article>
       <article class="portfolio-stack-card">
@@ -218,7 +236,7 @@ toc: false
   <section class="portfolio-project portfolio-project--matisson" id="matisson" aria-labelledby="matisson-title">
     <div class="portfolio-project-heading">
       <div>
-        <p class="portfolio-eyebrow">PROJECT 02</p>
+        <p class="portfolio-eyebrow">PROJECT 01</p>
         <h2 id="matisson-title">맛잇온</h2>
         <p class="portfolio-project-lead">
           유튜버가 방문한 맛집을 지역, 음식 종류, 유튜버 기준으로 탐색하는 서비스입니다.
@@ -226,13 +244,25 @@ toc: false
         </p>
         <a class="portfolio-text-link" href="https://masiton.click/restaurants" target="_blank" rel="noopener">서비스 열기 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
       </div>
-      <span class="portfolio-project-number" aria-hidden="true">02</span>
+      <span class="portfolio-project-number" aria-hidden="true">01</span>
     </div>
 
-    <div class="portfolio-project-meta portfolio-project-meta--in-progress">
-      <div><span>DATE</span><strong>2026.07 ~ 진행 중</strong></div>
+    <div class="portfolio-project-meta">
+      <div><span>DATE</span><strong>2026.07 ~ 2026.11</strong></div>
       <div><span>TEAM</span><strong>백엔드 4명</strong></div>
       <div><span>ROLE</span><strong>팀장 / 백엔드 / 인프라 / 프론트엔드 일부 / 일정/업무 조율</strong></div>
+    </div>
+
+    <div class="portfolio-requirements" aria-labelledby="matisson-summary-title">
+      <div class="portfolio-requirements-heading">
+        <p class="portfolio-card-kicker">MY CONTRIBUTION</p>
+        <h3 id="matisson-summary-title">개인 기여 및 검증 요약</h3>
+      </div>
+      <ul class="portfolio-summary-list">
+        <li><strong>트랜잭션:</strong> 제보 상태·검토 이력·알림 저장을 하나의 트랜잭션으로 묶고, PostgreSQL 통합 테스트에 알림 저장 실패 시 상태·이력 롤백 검증을 추가했습니다. <a class="portfolio-text-link" href="https://github.com/team-youngkk/masit-on/pull/140">PR #140</a></li>
+        <li><strong>테스트 환경:</strong> PostgreSQL·Redis 테스트 컨테이너를 공유하고 Redis 정리 범위와 동시 접근을 제어했습니다. <a class="portfolio-text-link" href="https://github.com/team-youngkk/masit-on/pull/272">PR #272</a></li>
+        <li><strong>인프라:</strong> Blue-Green에서 단일 EC2 기반 배포로 전환하는 설정과 이미지 digest 기반 배포 경계를 구현했습니다. <a class="portfolio-text-link" href="https://github.com/team-youngkk/masit-on/pull/344">PR #344</a></li>
+      </ul>
     </div>
 
     <div class="portfolio-requirements" aria-labelledby="matisson-requirements-title">
@@ -301,25 +331,25 @@ toc: false
         <p class="portfolio-card-kicker">INFRASTRUCTURE EVIDENCE</p>
         <h3>애플리케이션과 실행 환경을 분리했습니다.</h3>
         <p>
-          AWS 요청 흐름은 VPC 안에서 Public과 Private Subnet, ALB, EC2, RDS(PostgreSQL)로 분리했습니다.
-          배포 흐름은 CI/CD, ECR, ASG와 Blue-Green 전환으로 나눠 정리했습니다.
+          초기 배포 구조는 VPC의 Public·Private Subnet, ALB, EC2, RDS(PostgreSQL)와 CI/CD, Registry, ASG를 기반으로 구성했습니다.
+          이후 운영 비용을 고려해 단일 EC2와 Docker Hub·SSH 기반 배포로 전환하는 구성을 반영하고, 이미지 digest 지정 및 health check·rollback 경계를 정리했습니다. 아래 그림은 초기 구조와 설계 기록입니다.
         </p>
       </div>
       <figure class="portfolio-architecture-figure portfolio-architecture-figure--wide">
         <img src="{{ '/assets/images/2026-05-19-posting/aws-request-flow-vpc.png' | relative_url }}" alt="AWS VPC의 Public Subnet과 Private Subnet, ALB, EC2, RDS(PostgreSQL) 요청 흐름" loading="lazy">
         <figcaption>
-          VPC 안에서 외부 요청과 PostgreSQL 데이터베이스 접근을 분리한 구조입니다.
+          초기 VPC 구성에서 외부 요청과 PostgreSQL 데이터베이스 접근을 분리한 구조입니다.
           <a class="portfolio-text-link" href="{{ '/posts/how-aws-request-flow-works/' | relative_url }}">구성 기록 보기 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </figcaption>
       </figure>
       <div class="portfolio-infra-proof-secondary">
         <figure class="portfolio-architecture-figure">
           <img src="{{ '/assets/images/2026-07-01-cicd-design-not-yaml/blue_green_deployment.png' | relative_url }}" alt="로드 밸런서가 Blue 환경에서 Green 환경으로 트래픽을 전환하는 Blue-Green 배포 흐름" loading="lazy">
-          <figcaption>Health Check 통과 후 운영 트래픽을 Blue에서 Green으로 전환합니다.</figcaption>
+          <figcaption>초기 Blue-Green 구조에서 Health Check 통과 후 트래픽을 전환하는 방식입니다.</figcaption>
         </figure>
         <figure class="portfolio-architecture-figure">
           <img src="{{ '/assets/images/2026-05-20-posting/deployment-automation-autoscaling-flow.png' | relative_url }}" alt="GitHub Actions와 ECR을 거쳐 ASG의 EC2 인스턴스로 배포하는 흐름" loading="lazy">
-          <figcaption>CI/CD에서 만든 이미지를 Registry와 Auto Scaling 환경으로 전달합니다.</figcaption>
+          <figcaption>초기 CI/CD와 Registry·Auto Scaling 배포 흐름입니다.</figcaption>
         </figure>
       </div>
     </div>
@@ -465,7 +495,7 @@ toc: false
     </div>
 
     <div class="portfolio-project-links">
-      <a class="portfolio-button" href="https://github.com/w00lam" target="_blank" rel="noopener">GitHub 프로필 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+      <a class="portfolio-button" href="https://github.com/team-youngkk/masit-on" target="_blank" rel="noopener">GitHub 레포 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
       <a class="portfolio-text-link" href="{{ '/posts/sdd-document-structure-design/' | relative_url }}">팀 개발 기록 보기 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
     </div>
 
@@ -483,23 +513,92 @@ toc: false
     </div>
   </section>
 
+  <section class="portfolio-project portfolio-project--commerce" id="11th-street" aria-labelledby="commerce-title">
+    <div class="portfolio-project-heading">
+      <div>
+        <p class="portfolio-eyebrow">PROJECT 02</p>
+        <h2 id="commerce-title">11th-street</h2>
+        <p class="portfolio-project-lead">상품 검색과 실시간 채팅을 제공하는 커머스 서비스입니다. 상품 검색 및 인증 영역의 백엔드 개발과 개선을 담당했습니다.</p>
+      </div>
+      <span class="portfolio-project-number" aria-hidden="true">02</span>
+    </div>
+    <div class="portfolio-project-meta">
+      <div><span>DATE</span><strong>2026.06 ~ 2026.07</strong></div>
+      <div><span>TEAM</span><strong>3인 팀</strong></div>
+      <div><span>ROLE</span><strong>백엔드 / 상품 검색·인증</strong></div>
+    </div>
+    <div class="portfolio-requirements" aria-labelledby="commerce-cases-title">
+      <div class="portfolio-requirements-heading">
+        <p class="portfolio-card-kicker">MY CONTRIBUTION</p>
+        <h3 id="commerce-cases-title">검색·캐시·인증의 핵심 문제 해결 사례</h3>
+      </div>
+      <div class="portfolio-commerce-cases">
+        <article>
+          <span class="portfolio-card-kicker">QUERY / INDEX</span>
+          <h3>상품 검색 실행 계획 개선</h3>
+          <ul class="portfolio-summary-list">
+            <li><strong>문제:</strong> 품절 상품을 뒤로 보내는 정렬과 기존 인덱스가 맞지 않아 filesort 발생.</li>
+            <li><strong>해결:</strong> 정렬 기준을 컬럼으로 저장하고 카테고리 필터 유무에 맞춘 복합 인덱스 두 개 설계.</li>
+            <li><strong>검증:</strong> MySQL 8.4, 상품 50,000건, 첫 페이지 20건 검색의 EXPLAIN에서 두 조건 모두 <code>Using filesort</code> 제거. 부분 문자열 검색은 여전히 후처리 필터로 남습니다.</li>
+          </ul>
+          <a class="portfolio-text-link" href="https://github.com/team-11st-chat/11th-street/blob/1c6b8b1e4bb8981c45cbcfd7d9a4103f0eaff44e/performance-reports/product-search-index-explain.md" target="_blank" rel="noopener">실행 계획 비교 보고서 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+        </article>
+        <article>
+          <span class="portfolio-card-kicker">CACHE / CONSISTENCY</span>
+          <h3>검색 캐시 전환과 무효화</h3>
+          <ul class="portfolio-summary-list">
+            <li><strong>문제:</strong> 로컬 캐시는 인스턴스별로 분리되어 다중 인스턴스 환경에서 공유하기 어려움.</li>
+            <li><strong>해결:</strong> Caffeine·Redis 캐시를 설정으로 선택하고 동일한 키 규칙을 적용. 상품 등록·수정 시 두 캐시 무효화.</li>
+            <li><strong>검증:</strong> 검색 API 계약을 유지하고 캐시별 결과 일치 및 무효화 동작을 확인한 PR 기록을 남겼습니다.</li>
+          </ul>
+          <a class="portfolio-text-link" href="https://github.com/team-11st-chat/11th-street/pull/77" target="_blank" rel="noopener">캐시 전환 PR #77 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+        </article>
+        <article>
+          <span class="portfolio-card-kicker">SECURITY / RESPONSIBILITY</span>
+          <h3>JWT 검증 책임 통합</h3>
+          <ul class="portfolio-summary-list">
+            <li><strong>문제:</strong> HTTP 인증 필터와 STOMP 인터셉터에 토큰 검증 정책이 중복되어 변경과 테스트가 어려움.</li>
+            <li><strong>해결:</strong> 공통 <code>JwtTokenValidator</code>로 검증 책임을 분리하고 각 진입점에는 인증 흐름만 유지.</li>
+            <li><strong>검증:</strong> 토큰 만료, 권한 누락, 로그아웃 등 실패 시나리오의 단위 테스트를 작성하고 기존 예외 처리 흐름을 확인했습니다.</li>
+          </ul>
+          <a class="portfolio-text-link" href="https://github.com/team-11st-chat/11th-street/pull/94" target="_blank" rel="noopener">JWT 검증 통합 PR #94 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+        </article>
+      </div>
+    </div>
+    <div class="portfolio-project-links">
+      <a class="portfolio-button" href="https://github.com/team-11st-chat/11th-street" target="_blank" rel="noopener">GitHub 레포 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
   <section class="portfolio-project portfolio-project--ticketing" id="concert-ticketing" aria-labelledby="ticketing-title">
     <div class="portfolio-project-heading">
       <div>
-        <p class="portfolio-eyebrow">PROJECT 01</p>
+        <p class="portfolio-eyebrow">PROJECT 03</p>
         <h2 id="ticketing-title">콘서트 티켓팅</h2>
         <p class="portfolio-project-lead">
           대기열 진입부터 좌석 예약과 결제까지 이어지는 콘서트 티켓팅 서비스를 백엔드 중심으로 구현했습니다.
           동일 좌석에 대한 동시 요청과 결제 재요청을 테스트로 재현하고 중복과 정합성 문제를 해결했습니다.
         </p>
       </div>
-      <span class="portfolio-project-number" aria-hidden="true">01</span>
+      <span class="portfolio-project-number" aria-hidden="true">03</span>
     </div>
 
     <div class="portfolio-project-meta">
       <div><span>DATE</span><strong>2025.11 ~ 2026.05</strong></div>
       <div><span>TEAM</span><strong>1인 개발</strong></div>
       <div><span>ROLE</span><strong>백엔드</strong></div>
+    </div>
+
+    <div class="portfolio-requirements" aria-labelledby="ticketing-summary-title">
+      <div class="portfolio-requirements-heading">
+        <p class="portfolio-card-kicker">MY CONTRIBUTION</p>
+        <h3 id="ticketing-summary-title">핵심 구현 및 검증 요약</h3>
+      </div>
+      <ul class="portfolio-summary-list">
+        <li><strong>동시성:</strong> 좌석별 Redis 분산락과 트랜잭션 내부 재확인으로 100건·500건 동시 요청에서 유효한 임시 예약을 1건으로 제한했습니다.</li>
+        <li><strong>대기열:</strong> Redis <code>ZPOPMIN</code>으로 조회·삭제를 원자적으로 처리하고 독립 JVM 2개, 대기자 1,000명에서 중복 인출 0건을 확인했습니다.</li>
+        <li><strong>멱등성 및 이벤트:</strong> 결제·포인트·예약을 하나의 커밋으로 확정하고 커밋 후 Kafka 이벤트 실패 처리와 DLT 이관을 검증했습니다.</li>
+      </ul>
     </div>
 
     <div class="portfolio-requirements" aria-labelledby="ticketing-requirements-title">
@@ -730,14 +829,28 @@ toc: false
   <section class="portfolio-section portfolio-ai" id="portfolio-ai" aria-labelledby="portfolio-ai-title">
     <div class="portfolio-section-heading">
       <p class="portfolio-eyebrow">AI-NATIVE WORKFLOW</p>
-      <h2 id="portfolio-ai-title">AI가 프로젝트의 문맥을 놓치지 않도록 작업 방식을 설계했습니다.</h2>
+      <h2 id="portfolio-ai-title">AI를 개발 과정과 반복 업무에 활용합니다.</h2>
+    </div>
+
+    <div class="portfolio-ai-detail-grid portfolio-ai-overview">
+      <article>
+        <h3>설계·코드 리뷰</h3>
+        <p>구현 방향과 예외 처리, 변경 영향 범위를 검토하고 코드 개선안을 테스트와 실행 결과로 확인합니다.</p>
+      </article>
+      <article>
+        <h3>AI 스킬 제작</h3>
+        <p>반복 업무의 역할·절차·검증 기준을 재사용 가능한 스킬로 설계하고 팀 개발 과정에 적용했습니다.</p>
+      </article>
+      <article>
+        <h3>프롬프트 설계</h3>
+        <p>역할, 목표, 제약, 출력 형식을 정의하고 생성 결과가 요구사항을 충족하는지 검토·개선합니다.</p>
+      </article>
     </div>
 
     <div class="portfolio-ai-intro">
       <div class="portfolio-ai-summary">
         <p>
-          설계, 코드 작성, 테스트 생성, 디버깅, 문서화, 배포 자동화에 Claude Code와 Codex를 활용했습니다.
-          팀 프로젝트에서는 Codex Agent Skill을 직접 설계하고 개발 과정에 적용했습니다.
+          Claude Code와 Codex를 활용하되, 설계와 구현 결과는 기존 코드·테스트·실행 결과를 근거로 확인합니다.
         </p>
         <div class="portfolio-ai-tools" aria-label="사용한 AI 도구">
           <span><i class="fas fa-terminal" aria-hidden="true"></i> Claude Code</span>
