@@ -218,8 +218,29 @@
     };
   }
 
-  const lifecycle = { generation, revision, timing, injection, checks, coverage, routes, diagnosis,
+  function retrieval(step) {
+    const active = step === 1 ? [0, 1, 3] : [0];
+    const words = ['취소', '상품', '', '결제'];
+    return {
+      active,
+      cells: words.map((word, i) => active.includes(i)
+        ? '선택 · ' + (step === 1 ? word : '주문 취소 의도')
+        : '제외')
+    };
+  }
+
+  const lifecycle = { generation, revision, timing, injection, checks, coverage, routes, diagnosis, retrieval,
     climb, layers, tradeoffs, capacity };
+
+  function flowFrame(flow, step) {
+    const [actor, input, output, note] = flow[step - 1];
+    const completed = flow.slice(0, step - 1).map((_, i) => i + 1);
+    return {
+      cells: [actor, input, output, completed.join(' · ') || '없음'],
+      active: [0],
+      note: actor + ' · ' + note
+    };
+  }
 
   for (const root of document.querySelectorAll('[data-context]:not([data-ready])')) {
     const find = (selector) => root.querySelector(selector);
@@ -230,6 +251,7 @@
     const note = find('[data-note]');
     const lines = [...root.querySelectorAll('[data-line]')];
     const steps = find('template').content.children;
+    const flows = JSON.parse(find('[data-flows]')?.textContent || 'null');
     const values = root.querySelectorAll('[data-value]');
     const scopes = root.querySelectorAll('[data-scope]');
     const moves = root.querySelectorAll('[data-move]');
@@ -264,7 +286,9 @@
       const mode = select?.selectedIndex ?? 0;
       if (lines.length) return compare(mode);
       const isMemory = scopes.length > 0;
-      const frame = lifecycle[root.dataset.context]?.(step, mode);
+      const flow = flows?.[mode];
+      const total = flow?.length ?? steps.length;
+      const frame = flow ? flowFrame(flow, step) : lifecycle[root.dataset.context]?.(step, mode);
       const data = frame?.cells ?? (isMemory ? memory(step, mode) : call(step, mode));
       values.forEach((value, i) => {
         value.textContent = data[i] || '—';
@@ -287,10 +311,10 @@
       }
       note.textContent = (scenarios ? select.value : step + '단계') + ' · ' + summary;
       note.parentElement.scrollTop = 0;
-      find('[data-count]').textContent = step + ' / ' + steps.length;
+      find('[data-count]').textContent = step + ' / ' + total;
       moves.forEach((button) => {
         const next = step + Number(button.dataset.move);
-        button.disabled = next < 1 || next > steps.length;
+        button.disabled = next < 1 || next > total;
       });
     }
 

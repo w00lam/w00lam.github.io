@@ -585,3 +585,12 @@
   height: 8rem;
   @media (max-width: 575px) { height: 11rem; }
 }
+
+.context-demo:is([data-context='alloy'], [data-context='toolbox'], [data-context='retrieval']) fieldset {
+  .context-grid > div { height: 6rem; }
+  .agent-flow__detail { height: 6rem; }
+  @media (max-width: 575px) {
+    .context-grid > div { height: 8rem; }
+    .agent-flow__detail { height: 9rem; }
+  }
+}

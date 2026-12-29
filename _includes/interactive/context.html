@@ -17,7 +17,7 @@
           <strong>{{ label }}</strong><span data-value>—</span>
         </button>
       {% else %}
-        <div {% if demo.history %}tabindex="0"{% endif %}>
+        <div {% if demo.history or demo.flows %}tabindex="0"{% endif %}>
           <strong>{{ label }}</strong>
           {% if demo.history and forloop.first %}
             {% for line in demo.history %}<span data-line {% if forloop.index > 3 %}hidden{% endif %}>{{ line }}</span>{% endfor %}
@@ -37,14 +37,17 @@
       <button type="button" class="btn btn-outline-secondary btn-sm" data-move="0">초기화</button>
     </div>
   {% else %}
-    {% include interactive/agent-nav.html total=demo.steps.size %}
+    {% assign total = demo.steps.size | default: demo.flows.first.size %}
+    {% include interactive/agent-nav.html total=total %}
   {% endif %}
   <div class="agent-flow__detail" aria-live="polite" aria-atomic="true" {% if demo.evaluation %}tabindex="0"{% endif %}>
     <span data-note>{% if demo.evaluation %}카드가 열리지 않으면 위 본문의 예시를 참고해 주세요.{% else %}{{ demo.steps.first }}{% endif %}</span>
     {% if demo.scopes %}<div data-description></div>{% endif %}
   </div>
   {% if demo.evaluation %}</fieldset>{% endif %}
-  <noscript>단계를 이동하려면 JavaScript를 켜 주세요.</noscript>
+  {% if demo.aside %}<p>{{ demo.aside }}</p>{% endif %}
+  <noscript>{{ demo.fallback | default: '단계를 이동하려면 JavaScript를 켜 주세요.' }}</noscript>
+  {% if demo.flows %}<script type="application/json" data-flows>{{ demo.flows | jsonify }}</script>{% endif %}
   <template>{% for step in demo.steps %}<span>{{ step }}</span>{% endfor %}</template>
 </figure>
-{% if include.kind == 'call' or include.kind == 'generation' or include.kind == 'checks' or include.kind == 'climb' %}<script defer src="{{ '/assets/js/context.js' | relative_url }}"></script>{% endif %}
+{% if include.kind == 'call' or include.kind == 'generation' or include.kind == 'checks' or include.kind == 'climb' or include.kind == 'retrieval' %}<script defer src="{{ '/assets/js/context.js' | relative_url }}"></script>{% endif %}
