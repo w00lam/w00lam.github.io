@@ -50,4 +50,4 @@
   {% if demo.flows %}<script type="application/json" data-flows>{{ demo.flows | jsonify }}</script>{% endif %}
   <template>{% for step in demo.steps %}<span>{{ step }}</span>{% endfor %}</template>
 </figure>
-{% if include.kind == 'call' or include.kind == 'generation' or include.kind == 'checks' or include.kind == 'climb' or include.kind == 'retrieval' %}<script defer src="{{ '/assets/js/context.js' | relative_url }}"></script>{% endif %}
+{% if include.kind == 'call' or include.kind == 'generation' or include.kind == 'checks' or include.kind == 'climb' or include.kind == 'retrieval' or include.kind == 'shipping' %}<script defer src="{{ '/assets/js/context.js' | relative_url }}"></script>{% endif %}

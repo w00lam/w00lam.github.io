@@ -594,3 +594,60 @@
     .agent-flow__detail { height: 9rem; }
   }
 }
+
+.store-map, .context-demo[data-context='shipping'] {
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  button { transition: none; }
+  h3, p, .agent-flow__detail, [data-value] { word-break: keep-all; overflow-wrap: anywhere; }
+}
+
+.store-map {
+  fieldset { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .store-links {
+    grid-area: 2 / 1;
+    grid-template-columns: minmax(0, 1fr) 16% minmax(0, 1fr);
+    grid-template-rows: repeat(6, minmax(2rem, 1fr));
+    gap: 0;
+    margin-bottom: 1rem;
+
+    &[aria-hidden='true'] { visibility: hidden; }
+    button {
+      grid-column: 1;
+      grid-row: 2 / span 2;
+      border-width: 2px;
+      margin-block: 0.2rem;
+      font-size: 0.83rem;
+      white-space: normal;
+      padding: 0.3rem;
+    }
+    button:nth-child(2) { grid-row-start: 4; }
+    button:nth-child(n+3) { grid-column: 3; }
+    button:nth-child(3) { grid-row-start: 1; }
+    button:nth-child(4), button:nth-last-child(3):nth-child(3) { grid-row-start: 3; }
+    button:nth-child(5) { grid-row-start: 5; }
+    [data-linked] { border-style: dashed; border-color: var(--security-accent); }
+    i {
+      grid-column: 2;
+      grid-row: 2;
+      background: linear-gradient(to bottom right, transparent 48%, var(--security-muted) 48% 52%, transparent 52%);
+      &[data-active] {
+        background: linear-gradient(to bottom right, transparent 45%, var(--security-accent) 45% 55%, transparent 55%);
+      }
+      &:nth-of-type(even) { transform: scaleY(-1); grid-row: 3; }
+      &:nth-of-type(3) { grid-row: 4; }
+      &:nth-of-type(4) { grid-row: 5; }
+    }
+    i:first-of-type:nth-last-child(2) { grid-row: 3; transform: scaleY(-1); }
+    i:nth-of-type(2):last-child { grid-row: 4; transform: none; }
+  }
+  fieldset .agent-flow__detail { height: 8rem; }
+}
+
+.context-demo[data-context='shipping'] fieldset {
+  .context-grid > div { height: 6rem; }
+  .agent-flow__detail { height: 7rem; }
+  @media (max-width: 575px) {
+    .context-grid > div { height: 9rem; }
+    .agent-flow__detail { height: 10rem; }
+  }
+}

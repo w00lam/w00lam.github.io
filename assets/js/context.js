@@ -229,7 +229,51 @@
     };
   }
 
-  const lifecycle = { generation, revision, timing, injection, checks, coverage, routes, diagnosis, retrieval,
+  function shippingFlow(step) {
+    const stores = ['배송 안내 페이지', '배송 정책 PDF', '상품 정보 JSON'];
+    const cells = stores.map((name, i) => {
+      if (step === 1) return name + ' → 색인';
+      if (step < 3) return name;
+      return name + (i === 2 ? ' · 제외' : step === 3 ? ' · 후보' : ' · 선택');
+    });
+    cells.push(['대기', '고객 → App\n배송 기간은?', 'App → 세 저장소', 'App → 고객', '검색 완료'][step - 1],
+      step >= 4 ? '① 배송 안내 페이지\n② 배송 정책 PDF' : '대기',
+      step === 5 ? '출고 후② 영업일 기준 2~3일①입니다.' : '생성 전');
+    return { cells, active: [[0, 1, 2], [3], [0, 1, 3], [4], [4, 5]][step - 1] };
+  }
+
+  for (const root of document.querySelectorAll('.store-map:not([data-ready])')) {
+    const select = root.querySelector('select');
+    const maps = [...root.querySelectorAll('.store-links')];
+    const detail = root.querySelector('.agent-flow__detail');
+    function highlight(map, index) {
+      const nodes = map.querySelectorAll('button');
+      const connected = new Set();
+      for (const line of map.querySelectorAll('[data-pair]')) {
+        const pair = line.dataset.pair.split(' ').map(Number);
+        line.toggleAttribute('data-active', pair.includes(index));
+        if (pair.includes(index)) connected.add(pair.find(i => i !== index));
+      }
+      nodes.forEach((node, i) => {
+        node.setAttribute('aria-pressed', i === index);
+        node.toggleAttribute('data-linked', connected.has(i));
+      });
+      detail.textContent = nodes[index].textContent + ' · ' + nodes[index].dataset.role;
+      detail.scrollTop = 0;
+    }
+    maps.forEach(map => map.querySelectorAll('button').forEach((node, i) =>
+      node.addEventListener('click', () => highlight(map, i))));
+    function switchMap() {
+      maps.forEach((map, i) => map.setAttribute('aria-hidden', i !== select.selectedIndex));
+      highlight(maps[select.selectedIndex], 0);
+    }
+    select.addEventListener('change', switchMap);
+    switchMap();
+    root.querySelector('fieldset').disabled = false;
+    root.dataset.ready = 'true';
+  }
+
+  const lifecycle = { generation, revision, timing, injection, checks, coverage, routes, diagnosis, retrieval, shipping: shippingFlow,
     climb, layers, tradeoffs, capacity };
 
   function flowFrame(flow, step) {
